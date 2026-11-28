@@ -7,87 +7,99 @@
         <small class="lb">Painel administrativo</small>
     </div>
 
-    <button class="nav" data-grp="g1">
+    <?php
+        $cadastrosPendentes = \App\Models\Profissional::pendentes()->count();
+        $denunciasPendentes = \App\Models\Denuncia::pendentes()->count();
+    ?>
+
+    
+    <?php $grupoPainelAberto = request()->routeIs('painel.*'); ?>
+
+    <a class="nav <?php echo e(request()->routeIs('painel.dashboard') ? 'on' : ''); ?> <?php echo e($grupoPainelAberto ? 'open' : ''); ?>" href="<?php echo e(route('painel.dashboard')); ?>" data-grp="g-painel" title="Painel">
         <i data-lucide="layout-grid"></i>
         <span class="lb">Painel</span>
-        <span class="bd">5</span>
+        <?php if($cadastrosPendentes > 0): ?>
+            <span class="bd"><?php echo e($cadastrosPendentes); ?></span>
+        <?php endif; ?>
         <i data-lucide="chevron-down" class="chev"></i>
-    </button>
-    <div class="sub" id="g1">
-        <a class="nav <?php echo e(request()->is('/') ? 'on' : ''); ?>" href="/">Visão geral</a>
-        <a class="nav <?php echo e(request()->is('relatorio') ? 'on' : ''); ?>" href="/relatorio">Relatório</a>
+    </a>
+    <div class="sub <?php echo e($grupoPainelAberto ? 'open' : ''); ?>" id="g-painel">
+        <a class="nav <?php echo e(request()->routeIs('painel.relatorio') ? 'on' : ''); ?>" href="<?php echo e(route('painel.relatorio')); ?>">Relatório geral</a>
     </div>
 
     <div class="nl">Gestão</div>
 
-    <button class="nav" data-grp="g2">
+    
+    <?php
+        $grupoContaAberto = request()->routeIs('cadastros.*', 'usuarias.*', 'profissionais.*', 'denuncias.*', 'mensagens.*');
+    ?>
+
+    <button type="button" class="nav <?php echo e($grupoContaAberto ? 'open' : ''); ?>" data-grp="g-conta">
         <i data-lucide="user-round"></i>
-        <span class="lb">Usuários</span>
+        <span class="lb">Conta</span>
         <i data-lucide="chevron-down" class="chev"></i>
     </button>
-    <div class="sub" id="g2">
-        <a class="nav <?php echo e(request()->is('usuarios') ? 'on' : ''); ?>" href="/usuarios">Contas de Usuárias</a>
-        <a class="nav <?php echo e(request()->is('profissionais') ? 'on' : ''); ?>" href="/profissionais">Contas de Profissionais</a>
-        <a class="nav <?php echo e(request()->is('aprovar-cadastros') ? 'on' : ''); ?>" href="/aprovar-cadastros">
-            Aprovação de cadastros<span class="bd">5</span>
+    <div class="sub <?php echo e($grupoContaAberto ? 'open' : ''); ?>" id="g-conta">
+        <a class="nav <?php echo e(request()->routeIs('usuarias.*', 'profissionais.*') ? 'on' : ''); ?>" href="<?php echo e(route('usuarias.index')); ?>">Contas</a>
+        <a class="nav <?php echo e(request()->routeIs('cadastros.*') ? 'on' : ''); ?>" href="<?php echo e(route('cadastros.index')); ?>">
+            Aprovação de cadastros
+            <?php if($cadastrosPendentes > 0): ?>
+                <span class="bd"><?php echo e($cadastrosPendentes); ?></span>
+            <?php endif; ?>
         </a>
-        <a class="nav <?php echo e(request()->is('denuncias') ? 'on' : ''); ?>" href="/denuncias">
-            Denúncias<span class="bd">23</span>
+        <a class="nav <?php echo e(request()->routeIs('denuncias.*') ? 'on' : ''); ?>" href="<?php echo e(route('denuncias.index')); ?>">
+            Denúncias
+            <?php if($denunciasPendentes > 0): ?>
+                <span class="bd"><?php echo e($denunciasPendentes); ?></span>
+            <?php endif; ?>
         </a>
-        <a class="nav <?php echo e(request()->is('denuncias-mensagens') ? 'on' : ''); ?>" href="/denuncias-mensagens">Mensagens denunciadas</a>
+        <a class="nav <?php echo e(request()->routeIs('mensagens.*') ? 'on' : ''); ?>" href="<?php echo e(route('mensagens.index')); ?>">Mensagens denunciadas</a>
     </div>
 
-    <button class="nav" data-grp="g3">
+    
+    <?php $grupoConteudosAberto = request()->routeIs('conteudos.*'); ?>
+
+    <button type="button" class="nav <?php echo e($grupoConteudosAberto ? 'open' : ''); ?>" data-grp="g-conteudos">
         <i data-lucide="file-text"></i>
         <span class="lb">Conteúdos</span>
         <i data-lucide="chevron-down" class="chev"></i>
     </button>
-    <div class="sub" id="g3">
-        <a class="nav <?php echo e(request()->is('conteudos-aprender') ? 'on' : ''); ?>" href="/conteudos-aprender">Lista conteúdos aprender</a>
-        <a class="nav <?php echo e(request()->is('meus-conteudos') ? 'on' : ''); ?>" href="/meus-conteudos">Meus Conteúdos</a>
-        <a class="nav <?php echo e(request()->is('destaques-principais') ? 'on' : ''); ?>" href="/destaques-principais">Destaque sazonal</a>
+    <div class="sub <?php echo e($grupoConteudosAberto ? 'open' : ''); ?>" id="g-conteudos">
+        <a class="nav <?php echo e(request()->routeIs('conteudos.index') ? 'on' : ''); ?>" href="<?php echo e(route('conteudos.index')); ?>">Todos os conteúdos</a>
+        <a class="nav <?php echo e(request()->routeIs('conteudos.criar') ? 'on' : ''); ?>" href="<?php echo e(route('conteudos.criar')); ?>">Criar conteúdo</a>
+        <button type="button" class="nav">Conteúdo Aprender</button>
+        <button type="button" class="nav">Destaque sazonal</button>
     </div>
 
-    <button class="nav" data-grp="g5">
+    
+    <?php $grupoRelatoriosAberto = request()->routeIs('relatorios.*'); ?>
+
+    <button type="button" class="nav <?php echo e($grupoRelatoriosAberto ? 'open' : ''); ?>" data-grp="g-relatorios">
         <i data-lucide="bar-chart-3"></i>
         <span class="lb">Relatórios</span>
         <i data-lucide="chevron-down" class="chev"></i>
     </button>
-    <div class="sub" id="g5">
-        <a class="nav <?php echo e(request()->is('relatorios/usuarias') ? 'on' : ''); ?>" href="/relatorios/usuarias">Usuárias</a>
-        <a class="nav <?php echo e(request()->is('relatorios/atendimento') ? 'on' : ''); ?>" href="/relatorios/atendimento">Atendimento</a>
-        <a class="nav <?php echo e(request()->is('relatorios/denuncias') ? 'on' : ''); ?>" href="/relatorios/denuncias">Denúncias</a>
-        <a class="nav <?php echo e(request()->is('relatorios/profissional') ? 'on' : ''); ?>" href="/relatorios/profissional">Profissionais</a>
-    </div>
-
-    <button class="nav" data-grp="g4">
-        <svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-            <path d="M3 3v5h5"/>
-            <path d="M12 7v5l4 2"/>
-        </svg>
-        <span class="lb">Histórico</span>
-        <i data-lucide="chevron-down" class="chev"></i>
-    </button>
-    <div class="sub" id="g4">
-        <a class="nav <?php echo e(request()->is('atividades-recentes') ? 'on' : ''); ?>" href="/atividades-recentes">Atividades recentes</a>
-        <a class="nav <?php echo e(request()->is('acessos') ? 'on' : ''); ?>" href="/acessos">Acessos</a>
+    <div class="sub <?php echo e($grupoRelatoriosAberto ? 'open' : ''); ?>" id="g-relatorios">
+        <a class="nav <?php echo e(request()->routeIs('relatorios.usuarias') ? 'on' : ''); ?>" href="<?php echo e(route('relatorios.usuarias')); ?>">Usuárias</a>
+        <a class="nav <?php echo e(request()->routeIs('relatorios.profissionais') ? 'on' : ''); ?>" href="<?php echo e(route('relatorios.profissionais')); ?>">Profissionais</a>
+        <a class="nav <?php echo e(request()->routeIs('relatorios.atendimento') ? 'on' : ''); ?>" href="<?php echo e(route('relatorios.atendimento')); ?>">Atendimento</a>
+        <a class="nav <?php echo e(request()->routeIs('relatorios.denuncias') ? 'on' : ''); ?>" href="<?php echo e(route('relatorios.denuncias')); ?>">Denúncias</a>
     </div>
 
     <div class="nl">Atendimento</div>
 
-    <a class="nav <?php echo e(request()->is('conversas') ? 'on' : ''); ?>" href="/conversas">
-        <i data-lucide="message-circle"></i>
-        <span class="lb">Conversas</span>
-    </a>
+    <?php
+        $feedbacksPendentes = \App\Support\FeedbacksExemplo::pendentes();
+    ?>
 
-    <a class="nav <?php echo e(request()->is('feedbacks') ? 'on' : ''); ?>" href="/feedbacks">
+    <a class="nav <?php echo e(request()->routeIs('feedbacks.*') ? 'on' : ''); ?>" href="<?php echo e(route('feedbacks.index')); ?>" title="Feedbacks">
         <i data-lucide="message-square-text"></i>
         <span class="lb">Feedbacks</span>
-        <span class="bd">5</span>
+        <?php if($feedbacksPendentes > 0): ?>
+            <span class="bd"><?php echo e($feedbacksPendentes); ?></span>
+        <?php endif; ?>
     </a>
-
-    <a class="nav <?php echo e(request()->is('suporte') ? 'on' : ''); ?>" href="/suporte">
+    <a class="nav <?php echo e(request()->routeIs('suporte.*') ? 'on' : ''); ?>" href="<?php echo e(route('suporte.index')); ?>" title="Suporte">
         <i data-lucide="headset"></i>
         <span class="lb">Suporte</span>
     </a>
@@ -95,13 +107,13 @@
     <div class="spacer"></div>
 
     <div class="out">
-        <a class="nav <?php echo e(request()->is('configuracoes') ? 'on' : ''); ?>" href="/configuracoes">
+        <a class="nav <?php echo e(request()->routeIs('configuracoes') ? 'on' : ''); ?>" href="<?php echo e(route('configuracoes')); ?>" title="Configurações">
             <i data-lucide="settings"></i>
             <span class="lb">Configurações</span>
         </a>
 
         
-        <form method="POST" action="/logout" id="form-logout">
+        <form method="POST" action="<?php echo e(route('auth.logout')); ?>" id="form-logout">
             <?php echo csrf_field(); ?>
             <button type="button" class="nav" id="btn-logout">
                 <i data-lucide="log-out"></i>

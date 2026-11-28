@@ -1,193 +1,96 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\AdmController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfissionalController;
-use App\Http\Controllers\CadastroController;
-use App\Http\Controllers\PerfilController;
-use App\Http\Controllers\RelatorioController;
-use App\Http\Controllers\destaqueController;
+use App\Http\Controllers\UsuariaController;
 use App\Http\Controllers\DenunciaController;
+use App\Http\Controllers\RelatorioController;
+use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\SuporteController;
 use App\Http\Controllers\ConteudoController;
+use App\Http\Controllers\DestaqueController;
+use App\Http\Controllers\ArquivoController;
 
-Route::middleware('guest:admin')->group(function () {
+// ---------- Rotas públicas (login) ----------
+Route::get('/', [UserController::class, 'index'])->name('auth.index');
+Route::post('/login', [UserController::class, 'login'])
+    ->middleware('throttle:10,1')
+    ->name('auth.login');
 
-    Route::get('/login', [AdmController::class, 'showLogin'])
-        ->name('login');
+// ---------- Rotas protegidas (administrador logado) ----------
+Route::middleware('autenticacao')->group(function () {
 
-    Route::post('/login', [AdmController::class, 'login'])
-        ->name('login.autenticar');
+    Route::post('/logout', [UserController::class, 'logout'])->name('auth.logout');
+    Route::post('/logout/todos', [UserController::class, 'logoutTodos'])->name('auth.logout.todos');
 
-    Route::view('/esqueci-senha', 'login.esqueci-senha')
-        ->name('senha.esqueci');
+    Route::get('/painel/dashboard', [DashboardController::class, 'index'])->name('painel.dashboard');
+    Route::get('/painel/relatorio-geral', [RelatorioController::class, 'geral'])->name('painel.relatorio');
 
-    Route::view('/nova-senha', 'login.nova-senha')
-        ->name('senha.nova');
-});
+    // Aprovação de cadastros de profissionais
+    Route::get('/painel/cadastros', [ProfissionalController::class, 'index'])->name('cadastros.index');
+    Route::post('/painel/cadastros/lote', [ProfissionalController::class, 'lote'])->name('cadastros.lote');
+    Route::get('/painel/cadastros/{id}', [ProfissionalController::class, 'show'])->name('cadastros.show');
+    Route::post('/painel/cadastros/{id}/decidir', [ProfissionalController::class, 'decidir'])->name('cadastros.decidir');
 
+    // Contas de usuárias: lista, ver a conta e suspender/reativar
+    Route::get('/painel/usuarias', [UsuariaController::class, 'index'])->name('usuarias.index');
+    Route::get('/painel/usuarias/{id}', [UsuariaController::class, 'show'])->name('usuarias.show');
+    Route::patch('/painel/usuarias/{id}/status', [UsuariaController::class, 'atualizarStatus'])->name('usuarias.status');
 
-Route::middleware('auth:admin')->group(function () {
+    // Contas de profissionais: só a lista (os dados completos ficam na tela de análise do cadastro)
+    Route::get('/painel/profissionais', [ProfissionalController::class, 'contas'])->name('profissionais.index');
 
-    Route::post('/logout', [AdmController::class, 'logout'])
-        ->name('logout');
+    // Denúncias de conteúdo: lista e decisão (aceitar, recusar, remover ou manter)
+    Route::get('/painel/denuncias', [DenunciaController::class, 'index'])->name('denuncias.index');
+    Route::patch('/painel/denuncias/{id}/decisao', [DenunciaController::class, 'decidir'])->name('denuncias.decidir');
 
-
-    // Dashboard
-    Route::get('/', [DashboardController::class, 'index'])
-        ->name('dashboard');
-
-
-    // Perfil / Configuração
-      Route::get('/perfil', [AdmController::class, 'perfil'])
-          ->name('perfil.show');
-
-      Route::get('/editar/perfil', [AdmController::class, 'editarPerfil'])
-          ->name('perfil.editar');
-
-     Route::put('/perfil', [AdmController::class, 'atualizarPerfil'])
-        ->name('perfil.atualizar');
-    Route::get('/perfil', [PerfilController::class, 'index'])->name('perfil');
-    Route::get('/editar/perfil', [PerfilController::class, 'editar'])->name('perfil.editar');
-    Route::put('/editar/perfil', [PerfilController::class, 'atualizar'])->name('perfil.atualizar');
-    Route::get('/alterar-senha', [PerfilController::class, 'senha'])->name('perfil.senha');    Route::get('/alterar-senha', [PerfilController::class, 'senha'])->name('perfil.senha');
-    Route::put('/alterar-senha', [PerfilController::class, 'atualizarSenha'])->name('perfil.senha.atualizar');    Route::put('/alterar-senha', [PerfilController::class, 'atualizarSenha'])->name('perfil.senha.atualizar');
-    Route::view('/configuracoes', 'perfil-config.configuracoes')->name('configuracoes');
-
-
-    // Usuários e denúncias
-    Route::get('/denuncias', [DenunciaController::class, 'index'])
-        ->name('denuncias');
-
-    Route::patch('/denuncias/{denuncia}/decisao', [DenunciaController::class, 'decidir'])
-        ->name('denuncias.decidir');
-
-    Route::get('/aprovar-cadastros', [CadastroController::class, 'index'])
-        ->name('cadastros.aprovar');
-
-    Route::get('/aprovar-cadastros/{profissional}', [CadastroController::class, 'show'])
-        ->name('cadastro.aprovar');
-
-    Route::post('/aprovar-cadastros/{profissional}/decisao', [CadastroController::class, 'decidir'])
-        ->name('cadastro.decidir');
-
-    Route::get('/aprovar-cadastros/{profissional}/documento/{tipo}', [CadastroController::class, 'documento'])
-        ->name('cadastro.documento');
-
-    Route::view('/denuncias-mensagens', 'usuario.denuncias-mensagens')
-        ->name('denuncias.mensagens');
-
-    Route::view('/usuarios', 'usuario.lista-usuarios')
-        ->name('usuarios');
-
-
-    // Profissionais
-    Route::prefix('profissionais')->name('profissional.')->group(function () {
-
-        Route::get('/', [ProfissionalController::class, 'index'])
-            ->name('index');
-
-        Route::get('/{profissional}', [ProfissionalController::class, 'show'])
-            ->name('show');
-
-        Route::patch('/{profissional}/status', [ProfissionalController::class, 'atualizarStatus'])
-            ->name('status');
-
-        Route::patch('/{profissional}/verificacao', [ProfissionalController::class, 'atualizarVerificacao'])
-            ->name('verificacao');
-
-        Route::delete('/{profissional}', [ProfissionalController::class, 'excluir'])
-            ->name('excluir');
-
-        Route::get('/{profissional}/arquivo/{tipo}', [ProfissionalController::class, 'arquivo'])
-            ->name('arquivo');
-    });
-
-
-    // Conteúdos (revisão do Aprender)
-    Route::get('/conteudos-aprender', [ConteudoController::class, 'aprender'])
-        ->name('conteudos.aprender');
-
-    Route::patch('/conteudos-aprender/{conteudo}/decisao', [ConteudoController::class, 'decidir'])
-        ->name('conteudos.decidir');
-
-
-    // Destaques
-    Route::get('/destaques-principais', [destaqueController::class, 'index'])
-        ->name('destaques');
-
-    Route::view('/criar-destaque', 'conteudos.criar-destaque')
-        ->name('destaques.criar');
-
-    Route::post('/criar-destaque', [destaqueController::class, 'store'])
-        ->name('destaques.store');
-
-
-    // Criar / listar conteúdos próprios do administrador
-    Route::get('/criar-conteudo', [ConteudoController::class, 'create'])
-        ->name('conteudo.criar');
-
-    Route::post('/criar-conteudo', [ConteudoController::class, 'store'])
-        ->name('conteudo.store');
-
-    Route::get('/meus-conteudos', [ConteudoController::class, 'index'])
-        ->name('meus.conteudos');
-
-
-    // Outros
-    Route::view('/feedbacks', 'outros.feedbacks')
-        ->name('feedbacks');
-
-    // Suporte
-    Route::get('/suporte', [SuporteController::class, 'index'])
-        ->name('suporte');
-
-    Route::post('/suporte/{codChamado}/responder', [SuporteController::class, 'responder'])
-        ->name('suporte.responder');
-
-    Route::patch('/suporte/{codChamado}/status', [SuporteController::class, 'atualizarStatus'])
-        ->name('suporte.status');
-
-    Route::view('/conversas', 'outros.conversas')
-        ->name('conversas');
-
-
-    // Painel
-    Route::view('/relatorio', 'painel.relatorio')
-        ->name('painel.relatorio');
-
-    Route::view('/grc', 'painel.grc')
-        ->name('painel.grc');
-
-    Route::view('/logistica', 'painel.logistica')
-        ->name('painel.logistica');
-
-
-    // Histórico
-    Route::view('/atividades-recentes', 'historico.atividades-recentes')
-        ->name('historico.atividades');
-
-    Route::view('/acessos', 'historico.acessos')
-        ->name('historico.acessos');
-
+    // Mensagens denunciadas: aceitar remove a mensagem da comunidade (a decisão usa a mesma rota acima)
+    Route::get('/painel/mensagens-denunciadas', [DenunciaController::class, 'mensagens'])->name('mensagens.index');
 
     // Relatórios
-    Route::prefix('relatorios')->name('relatorios.')->group(function () {
+    Route::get('/painel/relatorios/usuarias', [RelatorioController::class, 'usuarias'])->name('relatorios.usuarias');
+    Route::get('/painel/relatorios/profissionais', [RelatorioController::class, 'profissionais'])->name('relatorios.profissionais');
+    Route::get('/painel/relatorios/atendimento', [RelatorioController::class, 'atendimento'])->name('relatorios.atendimento');
+    Route::get('/painel/relatorios/denuncias', [RelatorioController::class, 'denuncias'])->name('relatorios.denuncias');
 
-        Route::get('/usuarias', [RelatorioController::class, 'Usuarias'])
-            ->name('usuarias');
+    // Conteúdos: lista de todos os conteúdos (só visualizar) e criação
+    Route::get('/painel/conteudos', [ConteudoController::class, 'index'])->name('conteudos.index');
+    Route::get('/painel/conteudos/criar', [ConteudoController::class, 'create'])->name('conteudos.criar');
+    Route::get('/painel/conteudos/aprovacao', [ConteudoController::class, 'aprovacao'])->name('conteudos.aprovacao');
+    Route::post('/painel/conteudos/{conteudo}/decidir', [ConteudoController::class, 'decidir'])->whereNumber('conteudo')->name('conteudos.decidir');
+    Route::post('/painel/conteudos', [ConteudoController::class, 'store'])->name('conteudos.store');
+    Route::get('/painel/conteudos/{conteudo}/editar', [ConteudoController::class, 'edit'])->whereNumber('conteudo')->name('conteudos.editar');
+    Route::put('/painel/conteudos/{conteudo}', [ConteudoController::class, 'update'])->whereNumber('conteudo')->name('conteudos.update');
+    Route::delete('/painel/conteudos/{conteudo}', [ConteudoController::class, 'destroy'])->whereNumber('conteudo')->name('conteudos.destroy');
 
-        Route::get('/atendimento', [RelatorioController::class, 'Atendimento'])
-            ->name('atendimento');
+    // Imagens enviadas (capas e peças): entregues direto do storage, sem precisar do public/storage
+    Route::get('/painel/arquivos/{caminho}', [ArquivoController::class, 'mostrar'])->where('caminho', '.*')->name('arquivos.mostrar');
 
-        Route::get('/denuncias', [RelatorioController::class, 'Denuncias'])
-            ->name('denuncias');
+    // Destaque sazonal: lista, criar (publica direto) e editar
+    Route::get('/painel/destaques', [DestaqueController::class, 'index'])->name('destaques.index');
+    Route::get('/painel/destaques/criar', [DestaqueController::class, 'create'])->name('destaques.criar');
+    Route::post('/painel/destaques', [DestaqueController::class, 'store'])->name('destaques.store');
+    Route::get('/painel/destaques/{destaque}/editar', [DestaqueController::class, 'edit'])->whereNumber('destaque')->name('destaques.edit');
+    Route::put('/painel/destaques/{destaque}', [DestaqueController::class, 'update'])->whereNumber('destaque')->name('destaques.update');
 
-        Route::get('/profissional', [RelatorioController::class, 'Profissional'])
-            ->name('relatorio-profissional');
+    // Atendimento: feedbacks (só leitura) e chamados de suporte
+    Route::get('/painel/feedbacks', [FeedbackController::class, 'index'])->name('feedbacks.index');
+    Route::get('/painel/suporte', [SuporteController::class, 'index'])->name('suporte.index');
+    Route::post('/painel/suporte/{chamado}/respostas', [SuporteController::class, 'responder'])->whereNumber('chamado')->name('suporte.responder');
+    Route::patch('/painel/suporte/{chamado}/status', [SuporteController::class, 'atualizarStatus'])->whereNumber('chamado')->name('suporte.status');
 
-    });
+    // Perfil: visualizar, editar e excluir (suspender) a conta
+    Route::get('/perfil', [UserController::class, 'perfil'])->name('perfil');
+    Route::get('/perfil/editar', [UserController::class, 'editar'])->name('perfil.editar');
+    Route::put('/perfil/editar', [UserController::class, 'atualizar'])->name('perfil.atualizar');
+    Route::get('/perfil/senha', [UserController::class, 'senha'])->name('perfil.senha');
+    Route::put('/perfil/senha', [UserController::class, 'atualizarSenha'])
+        ->middleware('throttle:5,1')
+        ->name('perfil.senha.atualizar');
+    Route::put('/perfil/excluir', [UserController::class, 'excluirConta'])->name('perfil.excluir');
 
+    // Configurações (conta, segurança, aparência, notificações)
+    Route::get('/configuracoes', [UserController::class, 'configuracoes'])->name('configuracoes');
 });

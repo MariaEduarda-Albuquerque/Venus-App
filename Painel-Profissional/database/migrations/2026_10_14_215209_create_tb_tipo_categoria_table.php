@@ -11,6 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
+<<<<<<< HEAD
+=======
+        // Tabela compartilhada com o painel admin (mesmo banco): se ele já criou, não cria de novo.
+        if (Schema::hasTable('tbtipocategoria')) {
+            return;
+        }
+
+>>>>>>> bd1144e (atualiza tudo)
         Schema::create('tbtipocategoria', function (Blueprint $table) {
             $table->id('codTipoCategoria');
             $table->string('nomeTipoCategoria', 60);

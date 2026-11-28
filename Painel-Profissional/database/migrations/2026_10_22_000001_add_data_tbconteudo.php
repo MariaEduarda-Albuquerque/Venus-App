@@ -10,7 +10,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('tbconteudo', function (Blueprint $table) {
+<<<<<<< HEAD
             $table->date('dataPlanejadaConteudo')->nullable();
+=======
+            if (!Schema::hasColumn('tbconteudo', 'dataPlanejadaConteudo')) {
+                $table->date('dataPlanejadaConteudo')->nullable();
+            }
+>>>>>>> bd1144e (atualiza tudo)
         });
     }
 

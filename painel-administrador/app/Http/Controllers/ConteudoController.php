@@ -2,263 +2,391 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ConteudoRequest;
+use App\Models\Atividade;
+use App\Models\CategoriaConteudo;
 use App\Models\Conteudo;
-use App\Models\TipoCategoria;
 use App\Models\TipoConteudo;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
+use App\Support\ConteudosExemplo;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\View\View;
+use Illuminate\Validation\Rule;
 
 class ConteudoController extends Controller
 {
+    // ---------- LISTA: todos os conteúdos (só para visualizar) ----------
 
-    /**
-     * Lista os conteúdos criados pelo próprio administrador logado.
-     */
-    public function index(): View
+    public function index()
     {
-        $admin = auth('admin')->user();
+        $categorias = CategoriaConteudo::orderBy('nomeTipoCategoria')->get();
 
-        if (!$admin) {
-            abort(403, 'Apenas administradores podem acessar esta página.');
+        // Se a tabela de conteúdos ainda não existe, a tela abre vazia em vez de dar erro
+        $conteudos = Schema::hasTable((new Conteudo)->getTable())
+            ? Conteudo::with(['categoria', 'formato', 'admin', 'profissional'])
+                ->orderByDesc('dataCriacao')
+                ->get()
+            : collect();
+
+        // Enquanto não houver conteúdos de verdade, mostra um de exemplo por categoria (só para visualizar)
+        if ($conteudos->isEmpty()) {
+            $categorias = ConteudosExemplo::categorias($categorias);
+            $conteudos = ConteudosExemplo::gerar($categorias);
         }
 
-        $conteudos = DB::table('tbconteudo as c')
-            ->leftJoin(
-                'codtipocategoria as cat',
-                'c.codTipoCategoria',
-                '=',
-                'cat.codTipoCategoria'
-            )
-            ->join(
-                'tbtipoconteudo as tipo',
-                'c.codTipoConteudo',
-                '=',
-                'tipo.codTipoConteudo'
-            )
-            ->where('c.codAdminCriador', $admin->codAdmin)
-            ->whereNull('c.arquivadoEm')
-            ->select(
-                'c.*',
-                'cat.nomeTipoCategoria',
-                'tipo.descricaoTipoConteudo'
-            )
-            ->orderByDesc('c.dataCriacao')
+        // "Em revisão" não existe para o admin: esses conteúdos são tratados na tela de aprovação
+        $conteudos = $conteudos->reject(fn ($c) => $c->grupoStatus() === 'revisao')->values();
+
+        return view('conteudos.index', compact('conteudos', 'categorias'));
+    }
+
+    // ---------- APROVAÇÃO: o administrador revisa os conteúdos enviados pelos profissionais ----------
+
+    public function aprovacao()
+    {
+        // Só conteúdos de profissionais; rascunho ainda não foi enviado, então não aparece
+        $conteudos = Conteudo::with(['profissional', 'categoria', 'formato'])
+            ->whereNotNull('codProfissionalSaude')
+            ->whereIn('statusConteudo', ['em_revisao', 'publicado', 'recusado'])
+            ->orderByRaw("CASE statusConteudo WHEN 'em_revisao' THEN 0 WHEN 'recusado' THEN 1 ELSE 2 END")
+            ->orderByDesc('dataCriacao')
             ->get();
 
-        return view('historico.meus-conteudos', compact('conteudos'));
+        $formatar = fn ($data, $formato = 'd/m/Y H:i') => $data?->format($formato);
+
+        $lista = $conteudos->map(function (Conteudo $c) use ($formatar) {
+            $p = $c->profissional;
+            $capa = $c->capaConteudo ? route('arquivos.mostrar', ['caminho' => $c->capaConteudo]) : null;
+            $periodo = null;
+            if ($c->periodoInicioConteudo || $c->periodoFimConteudo) {
+                $periodo = trim(($formatar($c->periodoInicioConteudo, 'd/m/Y') ?? '') . ' a ' . ($formatar($c->periodoFimConteudo, 'd/m/Y') ?? ''), ' a');
+            }
+
+            return [
+                'id' => $c->codConteudo,
+                'codigo' => $c->codigo(),
+                'status' => $c->grupoStatus(),
+                'titulo' => $c->tituloConteudo,
+                'objetivo' => $c->objetivoConteudo,
+                'texto' => $c->textoSemFontes(),
+                'fontes' => $c->fontesTexto(),
+                'capa' => $capa,
+                'categoria' => $c->categoria?->nomeTipoCategoria,
+                'formato' => $c->formato?->descricaoTipoConteudo,
+                'leitura' => $c->tempoLeituraMinutos,
+                'publicoAlvo' => $c->publicoAlvoConteudo,
+                'periodo' => $periodo,
+                'dataPlanejada' => $formatar($c->dataPlanejadaConteudo, 'd/m/Y'),
+                'tags' => array_values(array_filter(array_map('trim', explode(',', (string) $c->tagsConteudo)))),
+                'mensagem' => $c->mensagemPrincipalConteudo,
+                'chamada' => $c->chamadaAcaoConteudo,
+                'fundo' => $c->fundoConteudo,
+                'motivoRecusa' => $c->motivoRecusaConteudo,
+                'enviadoEm' => $formatar($c->dataCriacao),
+                'atualizadoEm' => $formatar($c->dataAtualizacao),
+                'revisadoEm' => $formatar($c->dataRevisaoConteudo),
+                'publicadoEm' => $formatar($c->dataPublicacao),
+                'visualizacoes' => $c->visualizacoesConteudo,
+                'curtidas' => $c->curtidasConteudo,
+                'inscritas' => $c->inscritasConteudo,
+                'profissional' => [
+                    'nome' => $p?->nomeProfissionalSaude ?? 'Profissional removido',
+                    'email' => $p?->emailProfissionalSaude,
+                    'categoria' => $p?->categoriaProfissional,
+                    'especialidade' => $p?->especialidadeProfissionalSaude,
+                    'conselho' => $p?->conselho,
+                    'registro' => $p?->registro,
+                    'foto' => \App\Models\Profissional::urlArquivo($p?->fotoPerfilProfissional),
+                ],
+            ];
+        })->values();
+
+        return view('conteudos.aprovacao', compact('lista'));
     }
 
+    // ---------- APROVAÇÃO: grava a decisão (aprovar publica; recusar exige o motivo) ----------
 
-    public function create(): View
+    public function decidir(Request $request, int $conteudo)
     {
-        $categorias = TipoCategoria::orderBy('nomeTipoCategoria')->get();
+        $request->validate([
+            'decisao' => 'required|in:aprovar,recusar',
+            'motivo' => 'required_if:decisao,recusar|nullable|string|min:10|max:1000',
+        ], [
+            'decisao.required' => 'Escolha uma decisão.',
+            'motivo.required_if' => 'Escreva o motivo da recusa.',
+            'motivo.min' => 'O motivo precisa ter pelo menos 10 letras.',
+            'motivo.max' => 'O motivo deve ter no máximo :max caracteres.',
+        ]);
 
-        $formatos = TipoConteudo::orderBy('descricaoTipoConteudo')->get();
+        $item = Conteudo::whereNotNull('codProfissionalSaude')->findOrFail($conteudo);
+        $grupo = $item->grupoStatus();
 
-        return view('historico.criar-conteudo', compact(
-            'categorias',
-            'formatos'
-        ));
-    }
+        if ($request->decisao === 'aprovar') {
+            if ($grupo === 'publicado') {
+                return redirect()->route('conteudos.aprovacao')->with('erro', 'Este conteúdo já está publicado.');
+            }
 
-    /**
-     * Salva um conteúdo como rascunho ou publica diretamente.
-     */
-    public function store(ConteudoRequest $request): RedirectResponse
-    {
-        $admin = auth('admin')->user();
+            $item->statusConteudo = 'publicado';
+            $item->motivoRecusaConteudo = null;
+            $item->dataPublicacao = now();
+        } else {
+            if ($grupo === 'recusado') {
+                return redirect()->route('conteudos.aprovacao')->with('erro', 'Este conteúdo já foi recusado.');
+            }
 
-        // Segurança: somente administradores podem criar conteúdos.
-        if (!$admin) {
-            abort(403, 'Apenas administradores podem criar conteúdos.');
+            $item->statusConteudo = 'recusado';
+            $item->motivoRecusaConteudo = trim($request->motivo);
+            $item->dataPublicacao = null;
         }
 
-        $acao = $request->input('acao');
+        $item->dataRevisaoConteudo = now();
+        $item->save();
 
-        $status = $acao === 'publicar'
-            ? 'publicado'
-            : 'rascunho';
-
-        $caminhoCapa = null;
-
-        // Salva a imagem da capa, caso tenha sido enviada.
-        if ($request->hasFile('capa')) {
-            $caminhoCapa = $request->file('capa')
-                ->store('capas-conteudos', 'public');
-        }
-
-        // Calcula o tempo estimado de leitura.
-        $tempoLeitura = Conteudo::calcularTempoLeitura(
-            $request->input('texto')
+        Atividade::registrar(
+            $request->decisao === 'aprovar' ? 'Aprovou conteúdo' : 'Recusou conteúdo',
+            $item->tituloConteudo
         );
 
+        return redirect()->route('conteudos.aprovacao')
+            ->with('sucesso', $request->decisao === 'aprovar' ? 'Conteúdo aprovado e publicado.' : 'Conteúdo recusado.');
+    }
+
+    // ---------- FORMULÁRIO ----------
+
+    public function create()
+    {
+        $categorias = CategoriaConteudo::orderBy('nomeTipoCategoria')->get();
+        // Se a tabela de formatos estiver vazia, cria os padrões (sem formato não dá para publicar)
+        if (!TipoConteudo::exists()) {
+            foreach (['Artigo', 'Vídeo curto', 'Vídeo animado', 'Infográfico', 'Cartilha', 'Card comparativo'] as $nome) {
+                TipoConteudo::create(['descricaoTipoConteudo' => $nome]);
+            }
+        }
+
+        $formatos = TipoConteudo::orderBy('codTipoConteudo')->get();
+
+        $conteudo = null;
+
+        return view('conteudos.criar', compact('categorias', 'formatos', 'conteudo'));
+    }
+
+
+    // Só conteúdos criados pelo admin podem ser editados aqui (os dos profissionais passam pela aprovação)
+    public function edit(int $conteudo)
+    {
+        $conteudo = Conteudo::whereNull('codProfissionalSaude')->findOrFail($conteudo);
+
+        $categorias = CategoriaConteudo::orderBy('nomeTipoCategoria')->get();
+        $formatos = TipoConteudo::orderBy('codTipoConteudo')->get();
+
+        return view('conteudos.criar', compact('categorias', 'formatos', 'conteudo'));
+    }
+
+
+    public function update(Request $request, int $conteudo)
+    {
+        $item = Conteudo::whereNull('codProfissionalSaude')->findOrFail($conteudo);
+
+        $publicar = $request->acao === 'publicar';
+        $removerCapa = $request->boolean('remover_capa');
+        $mantemCapa = $item->capaConteudo && !$removerCapa;
+
+        $request->validate([
+            'acao' => 'required|in:rascunho,publicar',
+            'titulo' => 'required|string|max:150',
+            'categoria' => 'required|exists:tbtipocategoria,codTipoCategoria',
+            'formato' => 'required|exists:tbtipoconteudo,codTipoConteudo',
+            'texto' => 'required|string|max:8000',
+            'fontes' => 'required|string|max:300',
+            'capa' => [Rule::requiredIf($publicar && !$mantemCapa), 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'titulo.required' => 'Informe o título do conteúdo.',
+            'titulo.max' => 'O título deve ter no máximo :max caracteres.',
+            'categoria.required' => 'Selecione a categoria.',
+            'categoria.exists' => 'Categoria inválida. Escolha uma das opções.',
+            'formato.required' => 'Selecione o formato do conteúdo.',
+            'formato.exists' => 'Formato inválido. Escolha uma das opções.',
+            'texto.required' => 'Escreva o texto do conteúdo.',
+            'texto.max' => 'O texto deve ter no máximo :max caracteres.',
+            'fontes.required' => 'Cite ao menos uma fonte ou referência.',
+            'fontes.max' => 'As fontes devem ter no máximo :max caracteres.',
+            'capa.required' => 'Envie uma capa para publicar o conteúdo.',
+            'capa.image' => 'A capa precisa ser uma imagem.',
+            'capa.mimes' => 'A capa deve ser PNG, JPG ou WEBP.',
+            'capa.max' => 'A capa deve ter no máximo 5 MB.',
+        ]);
+
+        $capaAntiga = $item->capaConteudo;
+        $capaNova = $request->hasFile('capa')
+            ? $request->file('capa')->store('capas-conteudos', 'public')
+            : null;
+
         try {
-            DB::transaction(function () use (
-                $request,
-                $admin,
-                $status,
-                $caminhoCapa,
-                $tempoLeitura
-            ) {
-                $conteudo = Conteudo::create([
-                    'tituloConteudo' => $request->input('titulo'),
-                    'corpoConteudo' => $request->input('texto'),
-                    'fontesConteudo' => $request->input('fontes'),
+            $jaPublicado = $item->grupoStatus() === 'publicado';
 
-                    'capaConteudo' => $caminhoCapa,
-                    'tempoLeituraMinutos' => $tempoLeitura,
+            $item->tituloConteudo = trim($request->titulo);
+            $item->codTipoCategoria = $request->categoria;
+            $item->codTipoConteudo = $request->formato;
+            $item->corpoConteudo = trim($request->texto);
+            $item->fontesConteudo = trim($request->fontes);
+            $item->tempoLeituraMinutos = Conteudo::calcularTempoLeitura($request->texto);
 
-                    'codTipoCategoria' => $request->input('categoria'),
-                    'codTipoConteudo' => $request->input('formato'),
+            if ($capaNova) {
+                $item->capaConteudo = $capaNova;
+            } elseif ($removerCapa) {
+                $item->capaConteudo = null;
+            }
 
-                    // Conteúdo criado diretamente pelo administrador.
-                    'codProfissionalSaude' => null,
-                    'codAdminCriador' => $admin->codAdmin,
+            if ($publicar) {
+                $item->statusConteudo = 'publicado';
+                // Se já estava publicado, mantém a data original de publicação
+                $item->dataPublicacao = $jaPublicado && $item->dataPublicacao ? $item->dataPublicacao : now();
+            } else {
+                $item->statusConteudo = 'rascunho';
+                $item->dataPublicacao = null;
+            }
 
-                    'statusConteudo' => $status,
+            $item->save();
 
-                    'dataEnvio' => null,
-                    'dataPublicacao' => $status === 'publicado'
-                        ? now()
-                        : null,
-                ]);
+            Atividade::registrar('Editou conteúdo', $item->tituloConteudo);
+        } catch (\Throwable $erro) {
+            if ($capaNova) {
+                Storage::disk('public')->delete($capaNova);
+            }
 
-                // Registra a publicação direta no histórico administrativo.
-                if ($status === 'publicado') {
+            throw $erro;
+        }
 
-                    DB::table('tbconteudoadmin')->insert([
-                        'codConteudo' => $conteudo->codConteudo,
-                        'codAdmin' => $admin->codAdmin,
-                        'decisao' => 'aprovado',
-                        'motivoDecisao' => 'Conteúdo publicado diretamente pelo administrador.',
-                        'dataDecisao' => now(),
-                    ]);
+        // A capa antiga só é apagada depois que o conteúdo foi salvo
+        if ($capaAntiga && $capaAntiga !== $item->capaConteudo) {
+            Storage::disk('public')->delete($capaAntiga);
+        }
 
-                    DB::table('tbconteudolog')->insert([
-                        'codConteudo' => $conteudo->codConteudo,
-                        'codAdmin' => $admin->codAdmin,
-                        'acao' => 'publicou',
-                        'dataLog' => now(),
-                    ]);
-                }
-            });
+        return redirect()->route('conteudos.index')
+            ->with('sucesso', $publicar ? 'Conteúdo atualizado e publicado!' : 'Conteúdo salvo como rascunho!');
+    }
 
-        } catch (\Throwable $e) {
+    // ---------- SALVAR (rascunho ou publicar) ----------
 
-            // Remove a capa caso o cadastro no banco falhe.
+    public function store(Request $request)
+    {
+        $publicar = $request->acao === 'publicar';
+
+        $request->validate([
+            'acao' => 'required|in:rascunho,publicar',
+            'titulo' => 'required|string|max:150',
+            'categoria' => 'required|exists:tbtipocategoria,codTipoCategoria',
+            'formato' => 'required|exists:tbtipoconteudo,codTipoConteudo',
+            'texto' => 'required|string|max:8000',
+            'fontes' => 'required|string|max:300',
+            'objetivo' => 'nullable|string|max:250',
+            'publico_alvo' => 'nullable|string|max:255',
+            'mensagem_principal' => 'nullable|string|max:80',
+            'chamada_acao' => 'nullable|string|max:60',
+            'tags' => 'nullable|string|max:255',
+            'periodo_inicio' => 'nullable|date',
+            'periodo_fim' => 'nullable|date|after_or_equal:periodo_inicio',
+            'data_planejada' => 'nullable|date',
+            // A capa só é obrigatória na hora de publicar
+            'capa' => [Rule::requiredIf($publicar), 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'titulo.required' => 'Informe o título do conteúdo.',
+            'titulo.max' => 'O título deve ter no máximo :max caracteres.',
+            'categoria.required' => 'Selecione a categoria.',
+            'categoria.exists' => 'Categoria inválida. Escolha uma das opções.',
+            'formato.required' => 'Selecione o formato do conteúdo.',
+            'formato.exists' => 'Formato inválido. Escolha uma das opções.',
+            'texto.required' => 'Escreva o texto do conteúdo.',
+            'texto.max' => 'O texto deve ter no máximo :max caracteres.',
+            'fontes.required' => 'Cite ao menos uma fonte ou referência.',
+            'fontes.max' => 'As fontes devem ter no máximo :max caracteres.',
+            'objetivo.max' => 'O objetivo deve ter no máximo :max caracteres.',
+            'mensagem_principal.max' => 'A mensagem principal deve ter no máximo :max caracteres.',
+            'chamada_acao.max' => 'A chamada para ação deve ter no máximo :max caracteres.',
+            'periodo_fim.after_or_equal' => 'O fim do período não pode ser antes do início.',
+            'capa.required' => 'Envie uma capa para publicar o conteúdo.',
+            'capa.image' => 'A capa precisa ser uma imagem.',
+            'capa.mimes' => 'A capa deve ser PNG, JPG ou WEBP.',
+            'capa.max' => 'A capa deve ter no máximo 5 MB.',
+        ]);
+
+        // Guarda a imagem da capa (se veio uma)
+        $caminhoCapa = null;
+        if ($request->hasFile('capa')) {
+            $caminhoCapa = $request->file('capa')->store('capas-conteudos', 'public');
+        }
+
+        try {
+            // A data de criação (dataCriacao) e a de atualização o próprio model preenche.
+            $opcional = fn ($valor) => filled($valor) ? trim($valor) : null;
+
+            Conteudo::create([
+                'codAdmin' => session('id'),
+                'codTipoCategoria' => $request->categoria,
+                'codTipoConteudo' => $request->formato,
+                'tituloConteudo' => trim($request->titulo),
+                'objetivoConteudo' => $opcional($request->objetivo),
+                'corpoConteudo' => trim($request->texto),
+                'fontesConteudo' => trim($request->fontes),
+                'publicoAlvoConteudo' => $opcional($request->publico_alvo),
+                'mensagemPrincipalConteudo' => $opcional($request->mensagem_principal),
+                'chamadaAcaoConteudo' => $opcional($request->chamada_acao),
+                'tagsConteudo' => $this->normalizarTags($request->tags),
+                'periodoInicioConteudo' => $request->periodo_inicio ?: null,
+                'periodoFimConteudo' => $request->periodo_fim ?: null,
+                'dataPlanejadaConteudo' => $request->data_planejada ?: null,
+                'capaConteudo' => $caminhoCapa,
+                'tempoLeituraMinutos' => Conteudo::calcularTempoLeitura($request->texto),
+                'statusConteudo' => $publicar ? 'publicado' : 'rascunho',
+                'dataPublicacao' => $publicar ? now() : null,
+            ]);
+
+            Atividade::registrar(
+                $publicar ? 'Publicou conteúdo' : 'Salvou rascunho de conteúdo',
+                trim($request->titulo)
+            );
+        } catch (\Throwable $erro) {
+            // Se o banco falhou, não deixa a imagem solta no disco
             if ($caminhoCapa) {
                 Storage::disk('public')->delete($caminhoCapa);
             }
 
-            throw $e;
+            throw $erro;
         }
 
-        $mensagem = $status === 'publicado'
-            ? 'Conteúdo publicado com sucesso!'
-            : 'Conteúdo salvo como rascunho!';
-
-        return redirect()
-            ->back()
-            ->with('sucesso', $mensagem);
+        return redirect()->route('conteudos.index')
+            ->with('sucesso', $publicar ? 'Conteúdo publicado com sucesso!' : 'Conteúdo salvo como rascunho!');
     }
 
-    /**
-     * Tela "Conteúdos Aprender": conteúdos enviados por profissionais
-     * (em revisão) e os já decididos. Rascunhos ficam de fora.
-     */
-    public function aprender(): View
+    // "ISTs,  prevenção, ISTs" vira "ISTs, prevenção" (sem repetidas e sem vazias)
+    private function normalizarTags(?string $tags): ?string
     {
-        if (!auth('admin')->check()) {
-            abort(403, 'Apenas administradores podem acessar esta página.');
-        }
-
-        $conteudos = Conteudo::comAutor()
-            ->paraRevisao()
-            ->orderByRaw('COALESCE(tbconteudo.dataEnvio, tbconteudo.dataCriacao) DESC')
-            ->orderByDesc('tbconteudo.codConteudo')
-            ->get();
-
-        $contagem = [
-            'recusado'  => $conteudos->where('statusConteudo', Conteudo::STATUS_RECUSADO)->count(),
-            'analise'   => $conteudos->where('statusConteudo', Conteudo::STATUS_ANALISE)->count(),
-            'publicado' => $conteudos->where('statusConteudo', Conteudo::STATUS_PUBLICADO)->count(),
-        ];
-
-        return view('conteudos.lista-conteudo-aprender', compact('conteudos', 'contagem'));
-    }
-
-    /**
-     * Aprova (publica) ou recusa um conteúdo em revisão.
-     * Responde em JSON, usado pelo fetch da tela.
-     */
-    public function decidir(Request $request, Conteudo $conteudo): JsonResponse
-    {
-        $admin = auth('admin')->user();
-
-        if (!$admin) {
-            return response()->json(['message' => 'Apenas administradores podem revisar conteúdos.'], 403);
-        }
-
-        // motivoDecisao (tbconteudoadmin) é varchar(255)
-        $dados = $request->validate([
-            'status' => ['required', 'in:publicado,recusado'],
-            'motivo' => ['required_if:status,recusado', 'nullable', 'string', 'max:255'],
-        ], [
-            'motivo.required_if' => 'Informe o motivo da recusa.',
-            'motivo.max'         => 'O motivo deve ter no máximo 255 caracteres.',
-        ]);
-
-        $aprovando = $dados['status'] === 'publicado';
-        $motivo    = $aprovando ? null : trim($dados['motivo']);
-
-        $resultado = DB::transaction(function () use ($conteudo, $admin, $aprovando, $motivo) {
-            // Trava a linha para evitar duas decisões ao mesmo tempo
-            $atual = Conteudo::lockForUpdate()->find($conteudo->getKey());
-
-            if (!$atual || !$atual->emAnalise()) {
-                return null;
+        $lista = [];
+        foreach (explode(',', (string) $tags) as $tag) {
+            $tag = trim($tag);
+            if ($tag !== '' && !in_array(mb_strtolower($tag), array_map('mb_strtolower', $lista), true)) {
+                $lista[] = $tag;
             }
-
-            $agora = now();
-
-            $atual->update([
-                'statusConteudo'       => $aprovando ? Conteudo::STATUS_PUBLICADO : Conteudo::STATUS_RECUSADO,
-                'dataRevisaoConteudo'  => $agora,
-                'dataPublicacao'       => $aprovando ? $agora : null,
-                'motivoRecusaConteudo' => $motivo,
-            ]);
-
-            DB::table('tbconteudoadmin')->insert([
-                'codConteudo'   => $atual->getKey(),
-                'codAdmin'      => $admin->codAdmin,
-                'decisao'       => $aprovando ? 'aprovado' : 'recusado',
-                'motivoDecisao' => $motivo,
-                'dataDecisao'   => $agora,
-            ]);
-
-            // acao é varchar(20)
-            DB::table('tbconteudolog')->insert([
-                'codConteudo' => $atual->getKey(),
-                'codAdmin'    => $admin->codAdmin,
-                'acao'        => $aprovando ? 'aprovou' : 'recusou',
-                'dataLog'     => $agora,
-            ]);
-
-            return $atual;
-        });
-
-        if (!$resultado) {
-            return response()->json(['message' => 'Este conteúdo já foi revisado.'], 409);
         }
 
-        return response()->json([
-            'status' => $resultado->statusUi,
-            'motivo' => $resultado->motivoRecusaConteudo,
-        ]);
+        return $lista ? mb_substr(implode(', ', $lista), 0, 255) : null;
+    }
+
+    // ---------- EXCLUIR (apaga do banco e a capa do disco) ----------
+
+    public function destroy(int $conteudo)
+    {
+        $item = Conteudo::findOrFail($conteudo);
+        $titulo = $item->tituloConteudo;
+        $capa = $item->capaConteudo;
+
+        $item->delete();
+
+        if ($capa) {
+            Storage::disk('public')->delete($capa);
+        }
+
+        Atividade::registrar('Excluiu conteúdo', $titulo);
+
+        return redirect()->route('conteudos.index')->with('sucesso', 'Conteúdo excluído com sucesso!');
     }
 }

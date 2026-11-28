@@ -1,0 +1,969 @@
+/* =========================================================
+   TEMA ESCURO
+   Só vale quando o <html> tem data-tema="escuro" (o tema.js coloca).
+   O modo claro continua exatamente como já era: nada aqui o afeta.
+
+   Paleta escura (nomes do app):
+     --bg  fundo da tela        --cd  cartões e barra de abas
+     --in  campos de texto      --ln  bordas e divisórias
+     --ink texto principal      --mu  texto secundário
+     --pk  fundo de ícones      --pk2 item selecionado / fundo rosado
+     --wn  botões, chips, toggles (wine)
+     --lk  textos, ícones, links e aba ativa (accent)
+     --h1 -> --h2  degradê do cabeçalho
+   ========================================================= */
+html[data-tema="escuro"] {
+    color-scheme: dark;
+
+    --bg: #1D1116;
+    --cd: #2A1920;
+    --in: #2A1920;
+    --ln: #46282F;
+    --ink: #FCEAEE;
+    --mu: #CDA5B0;
+    --pk: #4D2733;
+    --pk2: #35202A;
+    --wn: #C93A56;
+    --lk: #F59BAE;
+    --h1: #7A2D43;
+    --h2: #3A1F29;
+    --hero: #5A2636;
+
+    /* Os nomes que o resto do CSS já usa passam a apontar para a paleta escura */
+    --wine: var(--wn);
+    --wine-d: #B02F4A;
+    --rose: var(--pk2);
+    --rose2: var(--pk);
+    --mute: var(--mu);
+    --line: var(--ln);
+    --ok: #6FD3A4;
+    --warn: #F0B561;
+    --danger: #FF8FA3;
+    --sh: 0 1px 2px rgba(0, 0, 0, .35), 0 4px 16px rgba(0, 0, 0, .25);
+    --sombra: var(--sh);
+
+    --pf-ink: var(--ink);
+    --pf-line: var(--ln);
+    --pf-mute: var(--mu);
+    --pf-ok-bg: rgba(46, 139, 99, .22);
+    --pf-ok: #6FD3A4;
+    --pf-rose: var(--pk2);
+    --pf-wine: var(--wn);
+    --pf-wine-soft: var(--wn);
+    --pf-wine-dark: var(--lk);
+    --rel-ink: var(--ink);
+    --rel-line: var(--ln);
+    --rel-mute: var(--mu);
+    --rel-rose: var(--pk2);
+    --rel-wine: var(--wn);
+}
+
+html[data-tema="escuro"] body {
+    background-color: var(--bg);
+    color: var(--ink);
+}
+
+/* Campos de texto */
+html[data-tema="escuro"] input,
+html[data-tema="escuro"] select,
+html[data-tema="escuro"] textarea {
+    color: var(--ink);
+}
+
+html[data-tema="escuro"] input::placeholder,
+html[data-tema="escuro"] textarea::placeholder {
+    color: var(--mu);
+}
+
+/* Botões que têm a cor escrita direto no HTML (style="background-color: #9B1B2A") */
+html[data-tema="escuro"] .lst-btn[style*="9B1B2A"] {
+    background-color: var(--wn) !important;
+}
+
+/* Barra de abas do Suporte (cor escrita direto no HTML) */
+html[data-tema="escuro"] .tabs[style*="F7F3F3"] {
+    background: var(--bg) !important;
+}
+
+/* Cabeçalhos em degradê (capa do perfil) */
+html[data-tema="escuro"] .pcover,
+html[data-tema="escuro"] .pf-cover {
+    background: linear-gradient(180deg, var(--h1), var(--h2));
+}
+
+/* Várias telas redefinem as cores dentro da própria página (.cfg-page, .lst-page...).
+   Sem isto elas voltavam para as cores claras e o texto sumia no fundo escuro. */
+html[data-tema="escuro"] .cfg-page,
+html[data-tema="escuro"] .dst-page,
+html[data-tema="escuro"] .ec-page,
+html[data-tema="escuro"] .lst-page,
+html[data-tema="escuro"] .rel-page {
+    --wine: var(--wn);
+    --wine-d: #B02F4A;
+    --rose: var(--pk2);
+    --rose2: var(--pk);
+    --ink: #FCEAEE;
+    --mute: var(--mu);
+    --line: var(--ln);
+    --ok: #6FD3A4;
+    --warn: #F0B561;
+    --danger: #FF8FA3;
+    --sombra: var(--sh);
+    --rel-wine: var(--wn);
+    --rel-rose: var(--pk2);
+    --rel-ink: #FCEAEE;
+    --rel-mute: var(--mu);
+    --rel-line: var(--ln);
+}
+
+html[data-tema="escuro"] .pf-main .rel-page {
+    --rel-wine: var(--wn);
+    --rel-rose: var(--pk2);
+    --rel-ink: #FCEAEE;
+    --rel-mute: var(--mu);
+    --rel-line: var(--ln);
+}
+
+/* ---------- Caixas de ícone e avatar: fundo de ícones (--pk) ---------- */
+html[data-tema="escuro"] .ico,
+html[data-tema="escuro"] .chip,
+html[data-tema="escuro"] .cfg-icone,
+html[data-tema="escuro"] .cfg-chip,
+html[data-tema="escuro"] .dash-chip,
+html[data-tema="escuro"] .dst-chip,
+html[data-tema="escuro"] .dst-icone,
+html[data-tema="escuro"] .lst-icone,
+html[data-tema="escuro"] .lst-avatar,
+html[data-tema="escuro"] .rel-icone,
+html[data-tema="escuro"] .logout-icone,
+html[data-tema="escuro"] .confirma-icone,
+html[data-tema="escuro"] .mav,
+html[data-tema="escuro"] .sup-modal-icone {
+    background: var(--pk);
+}
+
+/* ---------- Gerado a partir dos CSS do painel ---------- */
+
+/* ---- adm.css ---- */
+html[data-tema="escuro"] .date:hover {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .alert {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .btn.g {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .card {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .ico {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .up {
+    color: var(--ok, #6FD3A4);
+}
+html[data-tema="escuro"] .dn {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .chip {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .cmb {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .nvb {
+    background: var(--cd);
+    color: var(--lk);
+}
+html[data-tema="escuro"] .cal-d:hover {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .cal-d.o {
+    color: var(--mu);
+}
+html[data-tema="escuro"] .cal-d.t {
+    color: var(--lk);
+}
+
+/* ---- config.css ---- */
+html[data-tema="escuro"] .cfg-card {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .cfg-item.is-active {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .cfg-icone {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .cfg-icone--perigo {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .cfg-icone-btn {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .cfg-btn--neutro {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .cfg-btn--perigo {
+    background: var(--cd);
+    border-color: var(--pk);
+}
+html[data-tema="escuro"] .cfg-btn--perigo:hover {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .cfg-chip {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .cfg-chip--ok {
+    background: rgba(46,139,99,.22);
+}
+html[data-tema="escuro"] .cfg-tog i {
+    background: var(--ln);
+}
+html[data-tema="escuro"] .cfg-tema input:checked ~ .cfg-tema-nome {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .cfg-campo select {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .cfg-campo select:focus {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .cfg-perigo {
+    border: 1.5px solid var(--pk);
+    background: var(--pk2);
+}
+
+/* ---- dashboard.css ---- */
+html[data-tema="escuro"] .dash-periodo {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .dash-periodo a:hover {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dash-aviso {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dash-chip {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dash-avatar {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dash-status--ok {
+    background: rgba(46,139,99,.22);
+    color: #6FD3A4;
+}
+html[data-tema="escuro"] .dash-status--pend {
+    background: rgba(199,125,26,.22);
+    color: #F0B561;
+}
+html[data-tema="escuro"] .dash-status--neg {
+    color: var(--lk);
+}
+
+/* ---- destaque.css ---- */
+html[data-tema="escuro"] .dst-btn--neutro {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .dst-chip {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-chip--ok {
+    background: rgba(46,139,99,.22);
+}
+html[data-tema="escuro"] .dst-card {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .dst-resumo dt {
+    color: var(--mu);
+}
+html[data-tema="escuro"] .dst-passo-num {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .dst-passo.is-on {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-passo.is-done .dst-passo-num {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-campo label em {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-campo input,
+html[data-tema="escuro"] .dst-campo textarea,
+html[data-tema="escuro"] .dst-campo select {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .dst-campo input:focus,
+html[data-tema="escuro"] .dst-campo textarea:focus,
+html[data-tema="escuro"] .dst-campo select:focus {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .dst-contador {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .dst-campo.is-erro input,
+html[data-tema="escuro"] .dst-campo.is-erro textarea,
+html[data-tema="escuro"] .dst-campo.is-erro select,
+html[data-tema="escuro"] .dst-campo.is-erro .dst-tags,
+html[data-tema="escuro"] .dst-campo.is-erro .dst-soltar {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .dst-tags {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .dst-tag {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-soltar {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .dst-page .dst-soltar svg.lucide {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-miniatura {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-icone {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-icone-btn {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-adicionar {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-previa-imagem .dst-chip {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .dst-previa-corpo .dst-vazio {
+    color: var(--mu);
+}
+html[data-tema="escuro"] .dst-dicas li {
+    color: var(--ink);
+}
+html[data-tema="escuro"] .dst-chip--aviso {
+    background: rgba(199,125,26,.22);
+    color: #F0B561;
+}
+html[data-tema="escuro"] .dst-filtro {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .dst-filtro.is-on {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-leitura {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-conteudo-corpo .dst-vazio {
+    color: var(--mu);
+}
+html[data-tema="escuro"] .dst-campo select option {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .dst-campo select option:checked {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .dst-campo select::picker(select) {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .dst-campo select option:hover,
+html[data-tema="escuro"] .dst-campo select option:focus {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .dst-campo select option::checkmark {
+    color: var(--lk);
+}
+
+/* ---- listas.css ---- */
+html[data-tema="escuro"] .lst-pag-item {
+    border: 1px solid var(--ln);
+}
+html[data-tema="escuro"] a.lst-pag-item:hover {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .lst-card {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-btn--neutro {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-btn--perigo {
+    background: var(--cd);
+    border-color: var(--pk);
+}
+html[data-tema="escuro"] .lst-btn--perigo:hover {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .lst-icone-btn {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-kpi-texto b {
+    color: var(--ink);
+}
+html[data-tema="escuro"] .lst-icone {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-icone--amarelo {
+    background: rgba(199,125,26,.22);
+}
+html[data-tema="escuro"] .lst-icone--verde {
+    background: rgba(46,139,99,.22);
+}
+html[data-tema="escuro"] .lst-abas {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-aba:hover {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .lst-aba.is-active {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-busca {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .lst-tabela th {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-tabela tbody tr[data-id]:hover,
+html[data-tema="escuro"] .lst-tabela tbody tr[data-id]:focus-visible {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .lst-status {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .lst-status--pendente {
+    background: rgba(199,125,26,.22);
+}
+html[data-tema="escuro"] .lst-status--ok {
+    background: rgba(46,139,99,.22);
+}
+html[data-tema="escuro"] .lst-avatar {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-balao b {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-aviso {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-rapidas button {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-rapidas button:hover {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-escrever {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .lst-escrever:focus-within {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-status--recusado {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-menu {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-menu button[aria-pressed="true"] {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-menu a[aria-pressed="true"] {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-btn--suave {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-modal-caixa--larga {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .lst-doc-titulo {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-info {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-info b {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-secao-titulo {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-painel-caixa {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-status--reenvio {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-conselho {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .lst-lote .lst-btn {
+    background: var(--cd);
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-escrever.is-erro {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .lst-nav-btn {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-etapa-num {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-etapa.is-on {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-etapa.is-done .lst-etapa-num {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-selo {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .lst-pilula--branca {
+    border-color: var(--cd);
+    background: var(--cd);
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-palco {
+    background-color: var(--bg);
+}
+html[data-tema="escuro"] .lst-papel {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-papel dt {
+    color: var(--mu);
+}
+html[data-tema="escuro"] .lst-papel-linhas i {
+    background: var(--ln);
+}
+html[data-tema="escuro"] .lst-ferramentas {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-ferr-btn {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-linha-tempo > div::before {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-anel b {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-anel-progresso {
+    stroke: var(--lk);
+}
+html[data-tema="escuro"] .lst-item-check-caixa {
+    border: 2px solid var(--ln);
+}
+html[data-tema="escuro"] .lst-arquivo-real iframe {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-doc-aba.is-on {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .btn-ver-mais-modal {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-paginacao a[href],
+html[data-tema="escuro"] .lst-paginacao span[aria-disabled="true"] > span,
+html[data-tema="escuro"] .lst-paginacao span[aria-current="page"] > span {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-paginacao a[href]:hover {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-abas {
+    background: var(--cd);
+    border: 1.5px solid var(--line, var(--ln));
+    color: var(--text-main, var(--ink));
+}
+html[data-tema="escuro"] .lst-abas:hover,
+html[data-tema="escuro"] .lst-abas:focus-visible,
+html[data-tema="escuro"] .lst-abas:open {
+    border-color: var(--rose2, var(--ln));
+}
+html[data-tema="escuro"] .lst-abas::picker(select) {
+    background: var(--cd);
+    border: 1.5px solid var(--line, var(--ln));
+}
+html[data-tema="escuro"] .lst-abas option {
+    color: var(--text-main, var(--ink));
+}
+html[data-tema="escuro"] .lst-abas option:hover {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .lst-abas option:checked {
+    background: var(--rose, var(--pk2));
+    color: var(--wine, var(--lk));
+}
+html[data-tema="escuro"] .linha-confirma__texto {
+    color: var(--mu);
+}
+html[data-tema="escuro"] .btn-opcao {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .btn-opcao:hover {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .lst-msg-motivo {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-pub-barra .lst-aba {
+    border: 1px solid var(--ln);
+    background: var(--cd);
+    color: var(--mu);
+}
+html[data-tema="escuro"] .lst-pub-barra .lst-aba:hover {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .lst-pub-barra .lst-aba.is-active {
+    border-color: var(--pk);
+    color: var(--lk);
+}
+html[data-tema="escuro"] .lst-select {
+    border: 1px solid var(--ln);
+    background-color: var(--cd);
+}
+html[data-tema="escuro"] .lst-pub-barra .lst-busca {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .lst-pub-card {
+    background: var(--cd);
+    border: 1px solid var(--ln);
+}
+html[data-tema="escuro"] .lst-pub-capa {
+    color: var(--ink);
+}
+html[data-tema="escuro"] .lst-pub-categoria {
+    color: var(--ink);
+}
+html[data-tema="escuro"] .lst-pub-corpo p {
+    color: var(--mu);
+}
+html[data-tema="escuro"] .lst-pub-autor {
+    color: var(--mu);
+}
+html[data-tema="escuro"] .lst-pub-rodape small {
+    color: var(--mu);
+}
+html[data-tema="escuro"] .lst-pub-fontes {
+    color: var(--mute, var(--mu));
+}
+
+/* ---- perfil-config.css ---- */
+html[data-tema="escuro"] .card {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .btn.g {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .ico {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .pav {
+    border: 0.3125rem solid var(--cd);
+}
+html[data-tema="escuro"] .camb {
+    background: var(--cd);
+    color: var(--lk);
+}
+html[data-tema="escuro"] .pst div {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .pst b {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .tog i {
+    background: var(--ln);
+}
+html[data-tema="escuro"] .tln div::before {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .drop {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .drop i[data-lucide] {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .f label em {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .f input,
+html[data-tema="escuro"] .f select {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .f input:focus,
+html[data-tema="escuro"] .f select:focus {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .f input:disabled {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .savebar {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .alerta.ok {
+    background: rgba(46,139,99,.22);
+    color: #6FD3A4;
+}
+html[data-tema="escuro"] .alerta.erro {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .f .erro-campo {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .btn.d {
+    background: var(--cd);
+    color: var(--lk);
+}
+html[data-tema="escuro"] .pw-eye:hover {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .pw-eye[aria-pressed="true"] {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .pw-msg.no {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .pw-dot {
+    border: 0.125rem solid var(--ln);
+}
+html[data-tema="escuro"] .pw-dot::after {
+    border: solid var(--cd);
+}
+
+/* ---- profissional.css ---- */
+html[data-tema="escuro"] .pf-card {
+    background: var(--cd);
+    border: 1px solid var(--ln);
+}
+html[data-tema="escuro"] .pf-avatar {
+    border: 0.25rem solid var(--cd);
+}
+html[data-tema="escuro"] .pf-doc figcaption {
+    color: var(--mute, var(--mu));
+}
+html[data-tema="escuro"] .pf-doc img {
+    border: 1px solid var(--line, var(--ln));
+}
+html[data-tema="escuro"] .rel-btn {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .rel-btn:hover {
+    border-color: var(--pk);
+}
+html[data-tema="escuro"] .rel-select {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .rel-card {
+    background: var(--cd);
+    border: 1px solid var(--ln);
+}
+html[data-tema="escuro"] .rel-grafico-card,
+html[data-tema="escuro"] .rel-tabela-card {
+    background: var(--cd);
+    border: 1px solid var(--ln);
+}
+html[data-tema="escuro"] .rel-tabela td {
+    border-bottom: 1px solid var(--ln);
+}
+html[data-tema="escuro"] .pf-acoes-conta {
+    background: var(--cd);
+    border: 1px solid var(--ln);
+}
+html[data-tema="escuro"] .pf-acoes-conta .btn-suspender,
+html[data-tema="escuro"] .pf-acoes-conta .btn-excluir {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .pf-acoes-conta .btn-suspender {
+    border: 1px solid var(--ln);
+    color: var(--ink);
+}
+html[data-tema="escuro"] .pf-acoes-conta .btn-suspender:hover {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .pf-acoes-conta .btn-excluir {
+    border: 1px solid var(--pk);
+    color: var(--lk);
+}
+html[data-tema="escuro"] .pf-acoes-conta .btn-excluir:hover {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .pf-doc .pf-mute,
+html[data-tema="escuro"] .pf-doc a:not(:has(img)) {
+    border: 1px dashed var(--pf-line, var(--ln));
+    color: var(--pf-mute, var(--mu));
+}
+html[data-tema="escuro"] .rel-select {
+    background-color: var(--cd);
+}
+html[data-tema="escuro"] .rel-select option {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .rel-select option:checked {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .rel-select::picker(select) {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .rel-select option:hover,
+html[data-tema="escuro"] .rel-select option:focus-visible {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .rel-select option::checkmark {
+    color: var(--lk);
+}
+
+/* ---- relatorios.css ---- */
+html[data-tema="escuro"] .rel-btn {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .rel-select {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .rel-card {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .rel-icone {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .rel-select {
+    background-color: var(--cd);
+}
+html[data-tema="escuro"] .rel-select option {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .rel-select option:checked {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .rel-select::picker(select) {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .rel-select option:hover,
+html[data-tema="escuro"] .rel-select option:focus-visible {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .rel-select option::checkmark {
+    color: var(--lk);
+}
+
+/* ---- sidebar-pesquisa.css ---- */
+html[data-tema="escuro"] body {
+    background-color: var(--bg);
+}
+html[data-tema="escuro"] #side {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .logo {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .nl {
+    color: var(--mu);
+}
+html[data-tema="escuro"] .nav.open,
+html[data-tema="escuro"] .nav.on {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .ib {
+    background: var(--cd);
+    color: var(--lk);
+}
+html[data-tema="escuro"] .ib .dot {
+    border: 2px solid var(--cd);
+}
+html[data-tema="escuro"] .search {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .logout-caixa {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .logout-icone {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .logout-btn--neutro {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .confirma-caixa {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .confirma-icone {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .confirma-btn--neutro {
+    background: var(--cd);
+}
+
+/* ---- suporte.css ---- */
+html[data-tema="escuro"] .card {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .btn.g {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .tabs {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .tab.on {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .sbox {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .ti:hover {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .th h3 span {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .nvb {
+    color: var(--lk);
+    background: var(--cd);
+}
+html[data-tema="escuro"] .mav {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .nm {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .qr button {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .qr button:hover {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .cmp {
+    background: var(--bg);
+}
+html[data-tema="escuro"] .cmp:focus-within {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .ico {
+    color: var(--lk);
+}
+html[data-tema="escuro"] .fc {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .sup-modal-caixa {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .sup-modal-icone {
+    color: var(--lk);
+}
+
+
+/* Aprovação de conteúdos: revisão completa */
+html[data-tema="escuro"] .lst-modal-caixa.lst-rev {
+    background: var(--pk2);
+}
+html[data-tema="escuro"] .lst-rev-topo,
+html[data-tema="escuro"] .lst-rev-rodape,
+html[data-tema="escuro"] .lst-rev-bloco {
+    background: var(--cd);
+}
+html[data-tema="escuro"] .lst-rev-titulo,
+html[data-tema="escuro"] .lst-rev-rotulo,
+html[data-tema="escuro"] .lst-rev-chip {
+    color: var(--lk);
+}

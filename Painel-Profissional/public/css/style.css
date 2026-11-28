@@ -5007,6 +5007,7 @@ html.tema-escuro .ag-hora,
 html.tema-escuro .ag-slot,
 html.tema-escuro .ag-detalhes > div,
 html.tema-escuro .pb-detalhe-acoes,
+<<<<<<< HEAD
 html.tema-escuro .pb-form-card .ag-modal-actions { border-color: var(--ln); }
 
 /* ---------- Modal "Fale com a equipe" (Suporte) ---------- */
@@ -5021,3 +5022,6 @@ button.sp-channel { width: 100%; text-align: left; font-family: var(--font); cur
 html.tema-escuro .modal-suporte { border-top-color: var(--wn); }
 html.tema-escuro .modal-suporte h2 { color: var(--ink); }
 html.tema-escuro .suporte-erro { color: #f4877e; }
+=======
+html.tema-escuro .pb-form-card .ag-modal-actions { border-color: var(--ln); }
+>>>>>>> bd1144e (atualiza tudo)

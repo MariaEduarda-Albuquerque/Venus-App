@@ -2,179 +2,107 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ChamadoSuporte;
-use App\Models\ChamadoMensagem;
+use App\Models\Atividade;
+use App\Mail\RespostaChamadoMail;
+use App\Models\Chamado;
+use App\Models\RespostaChamado;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class SuporteController extends Controller
 {
-    /**
-     * Lista os chamados no painel administrativo.
-     */
-
-    public function index(Request $request)
+    // Chamados de suporte abertos pelos profissionais
+    public function index()
     {
-        $query = ChamadoSuporte::with([
-            'profissional',
-            'mensagens'
-        ]);
-
-        if ($request->filled('busca')) {
-            $busca = $request->busca;
-
-            $query->where(function ($q) use ($busca) {
-                $q->where('assuntoChamado', 'like', "%{$busca}%")
-                ->orWhere('descricaoChamado', 'like', "%{$busca}%")
-                ->orWhereHas('profissional', function ($prof) use ($busca) {
-                    $prof->where(
-                        'nomeProfissionalSaude',
-                        'like',
-                        "%{$busca}%"
-                    );
-                });
-            });
-        }
-
-        if ($request->filled('aba')) {
-            if ($request->aba === 'o') {
-                $query->whereIn('statusChamado', [
-                    'aberto',
-                    'em_atendimento'
-                ]);
-            } elseif ($request->aba === 'r') {
-                $query->where('statusChamado', 'resolvido');
-            }
-        }
-
-        if ($request->filled('status')) {
-            $query->where('statusChamado', $request->status);
-        }
-
-        $chamados = $query
-            ->orderBy('dataAbertura', 'desc')
+        $chamados = Chamado::with(['profissional', 'respostas'])
+            ->orderByDesc('dataAbertura')
             ->get();
 
-        $totalAbertos = ChamadoSuporte::where(
-            'statusChamado', 'aberto'
-        )->count();
-
-        $totalAtendimento = ChamadoSuporte::where(
-            'statusChamado', 'em_atendimento'
-        )->count();
-
-        $totalResolvidos = ChamadoSuporte::where(
-            'statusChamado', 'resolvido'
-        )->count();
-
-        $totalChamados = ChamadoSuporte::count();
-
-        return view('outros.suporte', compact(
-            'chamados',
-            'totalAbertos',
-            'totalAtendimento',
-            'totalResolvidos',
-            'totalChamados'
-        ));
+        return view('suporte.index', compact('chamados'));
     }
 
-
-    public function responder(Request $request, $codChamado)
+    // Marcar como resolvido / reabrir: o profissional vê o novo status em "Meus chamados"
+    public function atualizarStatus(Request $request, int $chamado)
     {
-        $dados = $request->validate([
-            'textoMensagem' => [
-                'nullable',
-                'string',
-                'max:5000',
-                'required_without:anexoMensagem'
-            ],
+        $request->validate(['status' => 'required|in:Aberto,Em atendimento,Resolvido']);
 
-            'anexoMensagem' => [
-                'nullable',
-                'file',
-                'max:10240',
-                'mimes:pdf,jpg,jpeg,png,doc,docx'
-            ],
+        $item = Chamado::findOrFail($chamado);
+        $item->statusChamado = $request->status;
+        $item->save();
+
+        Atividade::registrar(
+            $request->status === 'Resolvido' ? 'Resolveu chamado de suporte' : 'Atualizou chamado de suporte',
+            'ID ' . $item->codChamado . ' · ' . $item->assuntoChamado
+        );
+
+        return response()->json(['ok' => true, 'status' => $item->statusChamado]);
+    }
+
+    // O admin responde ao chamado: grava, avisa o profissional por e-mail e passa o chamado para "Em atendimento".
+    // A resposta aparece para o profissional em Suporte > Meus chamados.
+    public function responder(Request $request, int $chamado)
+    {
+        $request->validate([
+            'mensagem' => 'required|string|max:2000',
+            'anexos' => 'nullable|array|max:5',
+            'anexos.*' => 'file|mimes:jpg,jpeg,png,pdf|max:2048',
+        ], [
+            'mensagem.required' => 'Escreva a resposta.',
+            'mensagem.max' => 'A resposta deve ter no máximo 2000 caracteres.',
+            'anexos.max' => 'Envie no máximo 5 anexos.',
+            'anexos.*.mimes' => 'Os anexos devem ser JPG, PNG ou PDF.',
+            'anexos.*.max' => 'Cada anexo deve ter no máximo 2 MB.',
+            'anexos.*.uploaded' => 'Não foi possível enviar um anexo. Verifique o tamanho (máx. 2 MB).',
         ]);
 
-        $chamado = ChamadoSuporte::findOrFail($codChamado);
+        $item = Chamado::with('profissional')->findOrFail($chamado);
 
-        $adminId = Auth::guard('admin')->id();
-
-        if (!$adminId) {
-            abort(403, 'Administrador não autenticado.');
+        $caminhos = [];
+        foreach ((array) $request->file('anexos') as $arquivo) {
+            $caminhos[] = $arquivo->store('chamados-suporte/respostas', 'public');
         }
 
-        $caminhoAnexo = null;
+        $resposta = RespostaChamado::create([
+            'codChamado' => $item->codChamado,
+            'codAdmin' => session('id'),
+            'autorResposta' => 'Admin',
+            'mensagemResposta' => trim($request->mensagem),
+            'anexosResposta' => $caminhos ?: null,
+        ]);
 
-        if ($request->hasFile('anexoMensagem')) {
-            $caminhoAnexo = $request
-                ->file('anexoMensagem')
-                ->store('suporte/mensagens', 'public');
+        // Primeira resposta: o profissional passa a ver "Em atendimento"
+        if ($item->statusChamado === 'Aberto') {
+            $item->statusChamado = 'Em atendimento';
+            $item->save();
         }
 
-        try {
-            DB::transaction(function () use (
-                $chamado,
-                $dados,
-                $adminId,
-                $caminhoAnexo
-            ) {
-                ChamadoMensagem::create([
-                    'codChamado' => $chamado->codChamado,
-                    'tipoRemetente' => 'admin',
-                    'codRemetente' => $adminId,
-                    'textoMensagem' => $dados['textoMensagem'] ?? '',
-                    'anexoMensagem' => $caminhoAnexo,
+        Atividade::registrar('Respondeu chamado de suporte', 'ID ' . $item->codChamado . ' · ' . $item->assuntoChamado);
+
+        $emailEnviado = true;
+        if ($item->profissional?->emailProfissionalSaude) {
+            try {
+                $base = config('venus.profissional_url')
+                    ?: $request->getScheme() . '://' . $request->getHost() . ':' . config('venus.profissional_porta');
+
+                Mail::to($item->profissional->emailProfissionalSaude)
+                    ->send(new RespostaChamadoMail($item, $resposta->mensagemResposta, rtrim($base, '/') . '/suporte'));
+            } catch (\Throwable $e) {
+                // A resposta já está salva e aparece no painel do profissional mesmo sem o e-mail
+                Log::error('Falha ao enviar e-mail da resposta do chamado', [
+                    'chamado' => $item->codChamado,
+                    'erro' => $e->getMessage(),
                 ]);
-
-                if ($chamado->statusChamado === 'aberto') {
-                    $chamado->update([
-                        'statusChamado' => 'em_atendimento'
-                    ]);
-                }
-            });
-
-        } catch (\Throwable $e) {
-            if ($caminhoAnexo) {
-                Storage::disk('public')->delete($caminhoAnexo);
+                $emailEnviado = false;
             }
-
-            throw $e;
         }
 
-        return back()->with(
-            'sucesso',
-            'Resposta enviada com sucesso!'
-        );
-    }
-
-
-    public function atualizarStatus(Request $request, $codChamado)
-    {
-        $dados = $request->validate([
-            'statusChamado' => [
-                'required',
-                Rule::in([
-                    'aberto',
-                    'em_atendimento',
-                    'resolvido'
-                ])
-            ],
+        return response()->json([
+            'ok' => true,
+            'mensagem' => $resposta->mensagemResposta,
+            'hora' => $resposta->dataResposta->format('H\hi'),
+            'anexos' => $resposta->anexosParaTela(),
+            'emailEnviado' => $emailEnviado,
         ]);
-
-        $chamado = ChamadoSuporte::findOrFail($codChamado);
-
-        $chamado->update([
-            'statusChamado' => $dados['statusChamado']
-        ]);
-
-        return back()->with(
-            'sucesso',
-            'Status do chamado atualizado com sucesso!'
-        );
     }
 }

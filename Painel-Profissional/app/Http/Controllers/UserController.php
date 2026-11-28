@@ -43,6 +43,7 @@ class UserController extends Controller
 
     public function store(CadastroProfissionalRequest $request)
     {
+<<<<<<< HEAD
 
         $caminhoFoto = null;
         if ($request->hasFile('fotoPerfil')) {
@@ -50,6 +51,8 @@ class UserController extends Controller
                 ->store('fotos-profissionais', 'public');
         }
 
+=======
+>>>>>>> bd1144e (atualiza tudo)
         $request->validate([
             'nome' => 'required|string|max:120',
             'email' => 'required|email|unique:tbprofissionalsaude,emailProfissionalSaude|max:150',
@@ -57,6 +60,10 @@ class UserController extends Controller
             'senha' => ['required', 'string', 'min:8', 'max:255', 'confirmed', 'regex:/\p{Ll}/u', 'regex:/\p{Lu}/u', 'regex:/\p{N}/u', 'regex:/[\p{Z}\p{S}\p{P}]/u'],
             'categoria' => 'required|string',
             'especialidade' => 'nullable|string|max:25',
+<<<<<<< HEAD
+=======
+            'conselho' => 'nullable|string|max:50',
+>>>>>>> bd1144e (atualiza tudo)
             'apresentacao' => 'nullable|string|max:400',
             'pais' => 'nullable|string|max:60',
             'cidade' => 'nullable|string|max:100',
@@ -89,6 +96,10 @@ class UserController extends Controller
 
             'categoria.required' => 'Campo categoria obrigatório.',
             'especialidade.max' => 'A especialidade deve ter no máximo 25 caracteres.',
+<<<<<<< HEAD
+=======
+            'conselho.max' => 'O conselho de classe deve ter no máximo 50 caracteres.',
+>>>>>>> bd1144e (atualiza tudo)
             'apresentacao.max' => 'A apresentação deve ter no máximo 400 caracteres.',
 
             'pais.max' => 'O país deve ter no máximo 60 caracteres',
@@ -124,12 +135,26 @@ class UserController extends Controller
                 ->withInput();
         }
 
+<<<<<<< HEAD
         $caminhoFoto = null;
         if ($request->hasFile('fotoPerfil')) {
             $caminhoFoto = $request->file('fotoPerfil')
                 ->store('fotos-profissionais', 'public');
         }
 
+=======
+        $caminhoFoto = $request->hasFile('fotoPerfil')
+            ? $request->file('fotoPerfil')->store('fotos-profissionais', 'public')
+            : null;
+
+        $caminhoComprovante = $request->hasFile('comprovanteConselho')
+            ? $request->file('comprovanteConselho')->store('documentos-profissionais', 'public')
+            : null;
+
+        $caminhoDocumento = $request->hasFile('docComplementar')
+            ? $request->file('docComplementar')->store('documentos-profissionais', 'public')
+            : null;
+>>>>>>> bd1144e (atualiza tudo)
 
         User::create([
             'nomeProfissionalSaude' => $request->nome,
@@ -141,6 +166,10 @@ class UserController extends Controller
             'googleIdProfissional' => null,
             'categoriaProfissional' => $request->categoria,
             'especialidadeProfissionalSaude' => $request->especialidade,
+<<<<<<< HEAD
+=======
+            'conselhoClasseProfissionalSaude' => $request->conselho,
+>>>>>>> bd1144e (atualiza tudo)
             'apresentacaoProfissional' => $request->apresentacao,
             'paisProfissional' => $request->pais,
             'cidadeProfissional'=> $request->cidade,
@@ -152,9 +181,16 @@ class UserController extends Controller
             'nrFiscalProfissional'=>$request->nrFiscal,
             'fotoPerfilProfissional' => $caminhoFoto,
             'statusVerificacao' => 'Em análise',
+<<<<<<< HEAD
             'statusConta' => 'Ativa',
             'comprovanteConselhoClasseProfissional' => $request->comprovanteConselho,
             'documentoComplementarProfissional' => $request->docComplementar,
+=======
+            'motivoVerificacao' => null,
+            'statusConta' => 'Ativa',
+            'comprovanteConselhoClasseProfissional' => $caminhoComprovante,
+            'documentoComplementarProfissional' => $caminhoDocumento,
+>>>>>>> bd1144e (atualiza tudo)
         ]);
 
         return redirect('/')->with('sucesso', 'Conta criada com sucesso!');
@@ -285,9 +321,17 @@ class UserController extends Controller
         }elseif ($user && $user->statusConta == 'Excluída') {
             return redirect('/')->with('erro', 'Esta conta não existe.');
         }elseif ($user && $user->statusVerificacao == 'Em análise') {
+<<<<<<< HEAD
             return redirect('/')->with('erro', 'Esta conta está em análise.');
         }elseif ($user && $user->statusVerificacao == 'Pendência') {
             return redirect('/')->with('erro', 'Esta conta está pendente.');
+=======
+            return redirect('/')->with('erro', 'Esta conta ainda está em análise.');
+        }elseif ($user && $user->statusVerificacao == 'Pendência' && $user->statusConta == 'Suspensa') {
+            return redirect('/')->with('erro', 'Seu cadastro foi recusado. O motivo foi enviado para o seu e-mail.');
+        }elseif ($user && $user->statusVerificacao == 'Pendência') {
+            return redirect('/')->with('erro', 'Precisamos que você reenvie alguns documentos. Use o link enviado para o seu e-mail.');
+>>>>>>> bd1144e (atualiza tudo)
         } elseif ($user && $user->statusConta == 'Suspensa') {
             return redirect('/')->with('erro', 'Esta conta está suspensa.');
         } elseif (!Hash::check($request->senha, $user->senhaProfissionalSaude)) {
@@ -397,8 +441,20 @@ class UserController extends Controller
         $profissional->ruaProfissional = $request->rua;
         $profissional->numeroProfissional = $request->numero;
         $profissional->complementoProfissional = $request->complemento;
+<<<<<<< HEAD
         $profissional->comprovanteConselhoClasseProfissional = $request->comprovanteConselho;
         $profissional->documentoComplementarProfissional = $request->docComplementar;
+=======
+        if ($request->hasFile('comprovanteConselho')) {
+            $profissional->comprovanteConselhoClasseProfissional =
+                $request->file('comprovanteConselho')->store('documentos-profissionais', 'public');
+        }
+
+        if ($request->hasFile('docComplementar')) {
+            $profissional->documentoComplementarProfissional =
+                $request->file('docComplementar')->store('documentos-profissionais', 'public');
+        }
+>>>>>>> bd1144e (atualiza tudo)
         // Atualiza a foto somente se o usuário enviar uma nova
         if ($request->hasFile('fotoPerfil')) {
             $foto = $request->file('fotoPerfil')->store('fotos/perfil', 'public');
@@ -510,6 +566,123 @@ class UserController extends Controller
         return redirect('/')->with('sucesso', 'Sua conta foi excluída permanentemente.');
     }
 
+<<<<<<< HEAD
+=======
+    // ---------------------------------------------------------------
+    // Reenvio de documentos (link enviado por e-mail pelo painel admin)
+    // ---------------------------------------------------------------
+
+        // Campo do formulário => nome exibido, para cada documento que o admin pode pedir
+    private const REENVIO_DOCUMENTOS = [
+        'foto'        => ['campo' => 'fotoPerfil',          'nome' => 'Foto de perfil'],
+        'complementar' => ['campo' => 'docComplementar',     'nome' => 'Documento complementar'],
+        'comprovante' => ['campo' => 'comprovanteConselho', 'nome' => 'Comprovante do conselho de classe'],
+    ];
+
+    // Busca o pedido de reenvio pela chave; devolve null se não existir, expirou ou a conta não está mais pendente
+    private function pedidoReenvio(string $chave): ?array
+    {
+        $pedido = DB::table('tbReenvioDocumentos')->where('chave', $chave)->first();
+
+        if (!$pedido) {
+            return null;
+        }
+
+        if ($pedido->created_at && now()->diffInDays($pedido->created_at, true) > (int) config('venus.reenvio_dias', 7)) {
+            return null;
+        }
+
+        $profissional = User::find($pedido->codProfissionalSaude);
+
+        if (!$profissional || $profissional->statusVerificacao !== 'Pendência' || $profissional->statusConta !== 'Ativa') {
+            return null;
+        }
+
+        $documentos = [];
+        foreach (array_filter(array_map('trim', explode(',', $pedido->documentos))) as $codigo) {
+            if (isset(self::REENVIO_DOCUMENTOS[$codigo])) {
+                $documentos[] = self::REENVIO_DOCUMENTOS[$codigo];
+            }
+        }
+
+        if (empty($documentos)) {
+            return null;
+        }
+
+        return ['profissional' => $profissional, 'documentos' => $documentos];
+    }
+
+    public function reenviarDocumentos(string $chave)
+    {
+        $pedido = $this->pedidoReenvio($chave);
+
+        return view('user.reenviar-documentos', [
+            'invalido'     => $pedido === null,
+            'chave'        => $chave,
+            'profissional' => $pedido['profissional'] ?? null,
+            'documentos'   => $pedido['documentos'] ?? [],
+        ]);
+    }
+
+    public function salvarReenvioDocumentos(Request $request, string $chave)
+    {
+        $pedido = $this->pedidoReenvio($chave);
+
+        if ($pedido === null) {
+            return redirect()->route('reenvio.documentos', $chave);
+        }
+
+        $regras = [];
+        foreach ($pedido['documentos'] as $doc) {
+            $regras[$doc['campo']] = $doc['campo'] === 'fotoPerfil'
+                ? 'required|image|mimes:jpg,jpeg,png,webp|max:2048'
+                : 'required|file|mimes:pdf,jpg,jpeg,png|max:2048';
+        }
+
+        $request->validate($regras, [
+            'required' => 'Envie o arquivo pedido.',
+            'image'    => 'O arquivo deve ser uma imagem.',
+            'mimes'    => 'Formato de arquivo inválido.',
+            'max'      => 'O arquivo deve ter no máximo 2 MB.',
+            'uploaded' => 'Não foi possível enviar o arquivo. Verifique o tamanho (máx. 2 MB).',
+        ]);
+
+        $profissional = $pedido['profissional'];
+
+        $colunas = [
+            'fotoPerfil'          => ['fotoPerfilProfissional', 'fotos-profissionais'],
+            'comprovanteConselho' => ['comprovanteConselhoClasseProfissional', 'documentos-profissionais'],
+            'docComplementar'     => ['documentoComplementarProfissional', 'documentos-profissionais'],
+        ];
+
+        $antigos = [];
+        foreach ($pedido['documentos'] as $doc) {
+            [$coluna, $pasta] = $colunas[$doc['campo']];
+
+            if (is_string($profissional->$coluna) && $profissional->$coluna !== '') {
+                $antigos[] = $profissional->$coluna;
+            }
+
+            $profissional->$coluna = $request->file($doc['campo'])->store($pasta, 'public');
+        }
+
+        // Volta o cadastro para análise e invalida o link (uso único)
+        $profissional->statusVerificacao = 'Em análise';
+        $profissional->motivoVerificacao = null;
+
+        DB::transaction(function () use ($profissional, $chave) {
+            $profissional->save();
+            DB::table('tbReenvioDocumentos')->where('chave', $chave)->delete();
+        });
+
+        foreach ($antigos as $arquivo) {
+            Storage::disk('public')->delete($arquivo);
+        }
+
+        return redirect('/')->with('sucesso', 'Documentos enviados! Seu cadastro voltou para análise e você receberá um e-mail com o resultado.');
+    }
+
+>>>>>>> bd1144e (atualiza tudo)
     public function dashboard()
     {
         $profissional = User::find(session('id'));
@@ -646,7 +819,18 @@ class UserController extends Controller
     public function suporte(){
         $profissional = User::find(session('id'));
 
+<<<<<<< HEAD
         return view('painelProfissional.suporte', compact('profissional'));
+=======
+        // Chamados que este profissional abriu (o admin atualiza o status na tela de Suporte dele)
+        $chamados = \App\Models\Chamado::with('respostas')
+            ->where('codProfissionalSaude', session('id'))
+            ->orderByDesc('dataAbertura')
+            ->limit(10)
+            ->get();
+
+        return view('painelProfissional.suporte', compact('profissional', 'chamados'));
+>>>>>>> bd1144e (atualiza tudo)
     }
 
     public function configuracoes(){
@@ -740,4 +924,8 @@ class UserController extends Controller
             'code'  => 200
         ]);
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> bd1144e (atualiza tudo)

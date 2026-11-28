@@ -145,6 +145,16 @@
 
             <main class="page-content sp-page">
 
+<<<<<<< HEAD
+=======
+                @if (session('sucesso'))
+                    <div class="alert-success" style="margin-bottom:16px;">{{ session('sucesso') }}</div>
+                @endif
+                @if (session('erro'))
+                    <div class="alert-error" style="margin-bottom:16px;">{{ session('erro') }}</div>
+                @endif
+
+>>>>>>> bd1144e (atualiza tudo)
                 <div class="page-header">
                     <div>
                         <h1>Suporte</h1>
@@ -199,10 +209,17 @@
                         <h3>Fale com a equipe</h3>
                         <p>Tem alguma dúvida ou situação que não conseguiu resolver? Nossa equipe está pronta para te ajudar.</p>
 
+<<<<<<< HEAD
                         <button type="button" class="btn-primary-sm" onclick="abrirModalSuporte()">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
                             Iniciar atendimento
                         </button>
+=======
+                        <a href="#spChamadoForm" class="btn-primary-sm" data-abrir-chamado role="button">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
+                            Iniciar atendimento
+                        </a>
+>>>>>>> bd1144e (atualiza tudo)
 
                         <span class="sp-online">Atendimento online</span>
                         <span class="sp-hours">Seg a Sex · 8h às 18h</span>
@@ -367,16 +384,28 @@
                         </div>
 
                         <div class="sp-channels">
+<<<<<<< HEAD
                             <button type="button" class="sp-channel" onclick="abrirModalSuporte()">
+=======
+                            <a href="#spChamadoForm" class="sp-channel" data-abrir-chamado role="button">
+>>>>>>> bd1144e (atualiza tudo)
                                 <span class="sp-channel-icon">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
                                 </span>
                                 <div>
+<<<<<<< HEAD
                                     <strong>Chat online</strong>
                                 <span>Atendimento em tempo real</span>
                                 </div>
                                 <svg class="sp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6" /></svg>
                             </button>
+=======
+                                    <strong>Abrir chamado</strong>
+                                    <span>Relate um problema para a equipe</span>
+                                </div>
+                                <svg class="sp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6" /></svg>
+                            </a>
+>>>>>>> bd1144e (atualiza tudo)
 
                             <a href="mailto:SuporteVenus&#64;gmail.com" class="sp-channel">
                                 <span class="sp-channel-icon">
@@ -404,12 +433,80 @@
 
                 </div>
 
+<<<<<<< HEAD
+=======
+                {{-- ============ MEUS CHAMADOS ============ --}}
+                <div class="card" id="spMeusChamados" style="margin-top:20px;">
+                    <div class="card-head">
+                        <h3>Meus chamados</h3>
+                    </div>
+
+                    @forelse ($chamados as $c)
+                        <details class="sp-chamado" id="chamado-{{ $c->codChamado }}" {{ (request('chamado') == $c->codChamado) || ($c->respostas->isNotEmpty() && $c->statusChamado !== 'Resolvido') ? 'open' : '' }}>
+                            <summary class="sp-chamado-topo">
+                                <strong>{{ $c->codigo() }} · {{ $c->assuntoChamado }}</strong>
+                                <span>
+                                    @if ($c->respostas->isNotEmpty())
+                                        <em class="sp-chamado-resp">{{ $c->respostas->count() }} {{ $c->respostas->count() === 1 ? 'resposta' : 'respostas' }}</em>
+                                    @endif
+                                    <span class="sp-chamado-status sp-chamado-status--{{ $c->statusChamado === 'Resolvido' ? 'ok' : ($c->statusChamado === 'Em atendimento' ? 'andamento' : 'aberto') }}">{{ $c->statusChamado }}</span>
+                                </span>
+                            </summary>
+
+                            <div class="sp-msg sp-msg--eu">
+                                <small>Você · {{ $c->dataAbertura->format('d/m/Y \à\s H:i') }}</small>
+                                <p>{!! nl2br(e($c->descricaoChamado)) !!}</p>
+                                @if ($c->anexoChamado)
+                                    <a class="sp-anexo" href="{{ route('suporte.anexo.chamado', $c->codChamado) }}" target="_blank" rel="noopener">📎 {{ basename($c->anexoChamado) }}</a>
+                                @endif
+                            </div>
+
+                            @foreach ($c->respostas as $r)
+                                @php $minha = $r->autorResposta === 'Profissional'; @endphp
+                                <div class="sp-msg {{ $minha ? 'sp-msg--eu' : 'sp-msg--equipe' }}">
+                                    <small>{{ $minha ? 'Você' : 'Equipe Vênus' }} · {{ $r->dataResposta->format('d/m/Y \à\s H:i') }}</small>
+                                    <p>{!! nl2br(e($r->mensagemResposta)) !!}</p>
+                                    @foreach (($r->anexosResposta ?? []) as $n => $caminho)
+                                        <a class="sp-anexo" href="{{ route('suporte.anexo.resposta', [$r->codResposta, $n]) }}" target="_blank" rel="noopener">📎 {{ basename($caminho) }}</a>
+                                    @endforeach
+                                </div>
+                            @endforeach
+
+                            @if ($c->statusChamado === 'Aberto')
+                                <p class="sp-aguardando">Aguardando resposta da equipe.</p>
+                            @elseif ($c->statusChamado === 'Resolvido')
+                                <p class="sp-aguardando">Chamado resolvido. Se precisar, responda abaixo para reabri-lo.</p>
+                            @endif
+
+                            <form action="{{ route('suporte.responder', $c->codChamado) }}" method="POST" enctype="multipart/form-data" class="sp-resp-form">
+                                @csrf
+                                <textarea name="mensagem" maxlength="2000" placeholder="Escreva sua resposta para a equipe..." required>{{ old('chamado_id') == $c->codChamado ? old('mensagem') : '' }}</textarea>
+                                <input type="hidden" name="chamado_id" value="{{ $c->codChamado }}">
+                                <div class="sp-resp-barra">
+                                    <input type="file" name="anexos[]" accept=".jpg,.jpeg,.png,.pdf" multiple>
+                                    <button type="submit" class="sp-btn-enviar">Responder</button>
+                                </div>
+                                <small class="sp-resp-ajuda">Até 5 anexos (JPG, PNG ou PDF, 2 MB cada).</small>
+                                @if (old('chamado_id') == $c->codChamado)
+                                    @foreach ($errors->get('mensagem') as $m)<p class="sp-erro">{{ $m }}</p>@endforeach
+                                    @foreach ($errors->get('anexos.*') as $lista)@foreach ($lista as $m)<p class="sp-erro">{{ $m }}</p>@endforeach @endforeach
+                                    @foreach ($errors->get('anexos') as $m)<p class="sp-erro">{{ $m }}</p>@endforeach
+                                @endif
+                            </form>
+                        </details>
+                    @empty
+                        <p class="sp-vazio">Você ainda não abriu nenhum chamado.</p>
+                    @endforelse
+                </div>
+
+>>>>>>> bd1144e (atualiza tudo)
                 <p class="sp-footer">Vênus • A Saúde da Mulher</p>
 
             </main>
 
         </div>
 
+<<<<<<< HEAD
         </div>{{-- fim .app-shell --}}
 
     @if (session('sucesso'))
@@ -474,6 +571,12 @@
         }, 4000);
 
         // ---------- Central de ajuda: busca + categorias filtram as perguntas ----------
+=======
+    </div>
+
+    <script>
+        // Central de ajuda: busca + botões de categoria filtram as perguntas frequentes
+>>>>>>> bd1144e (atualiza tudo)
         (function () {
             var busca = document.getElementById('spBusca');
             var perguntas = document.querySelectorAll('#spFaq details');
@@ -508,9 +611,16 @@
             }
 
             function escolher(cat) {
+<<<<<<< HEAD
                 categoria = (cat === categoria) ? '' : cat;
                 aplicar();
                 if (categoria) {
+=======
+                categoria = (cat === categoria) ? '' : cat;   // clicar de novo desmarca
+                aplicar();
+                if (categoria) {
+                    // abre a primeira pergunta da categoria e leva a pessoa até a lista
+>>>>>>> bd1144e (atualiza tudo)
                     perguntas.forEach(function (d) { d.open = false; });
                     var primeira = document.querySelector('#spFaq details[data-cat="' + categoria + '"]');
                     if (primeira) primeira.open = true;
@@ -540,6 +650,88 @@
         })();
     </script>
 
+<<<<<<< HEAD
+=======
+
+    {{-- ============ MODAL: ABRIR CHAMADO ============ --}}
+    <style>
+        .sp-chamado { padding: 14px 0; border-top: 1px solid #f0e4e4; }
+        .sp-chamado:first-of-type { border-top: 0; }
+        .sp-chamado-topo { display: flex; justify-content: space-between; gap: 12px; align-items: center; cursor: pointer; }
+        .sp-chamado-resp { font-style: normal; font-size: 12px; color: var(--maroon); font-weight: 600; margin-right: 8px; }
+        .sp-msg { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; font-size: 13px; }
+        .sp-msg p { margin: 4px 0 0; color: #333; line-height: 1.5; }
+        .sp-msg small { color: #888; font-size: 12px; }
+        .sp-msg--eu { background: #f7f3f3; }
+        .sp-msg--equipe { background: var(--pink-bg); border-left: 3px solid var(--maroon); }
+        .sp-anexo { display: inline-block; margin: 8px 8px 0 0; font-size: 12px; color: var(--maroon); font-weight: 600; text-decoration: none; background: #fff; border: 1px solid #ecd5d5; border-radius: 999px; padding: 4px 10px; }
+        .sp-resp-form { margin-top: 14px; }
+        .sp-resp-form textarea { width: 100%; box-sizing: border-box; min-height: 80px; border: 1px solid #e3d2d2; border-radius: 10px; padding: 10px 12px; font: inherit; resize: vertical; }
+        .sp-resp-barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+        .sp-resp-barra .sp-btn-enviar { border: 0; border-radius: 10px; padding: 9px 18px; font: inherit; font-weight: 600; cursor: pointer; background: var(--maroon); color: #fff; }
+        .sp-resp-ajuda { display: block; margin-top: 4px; color: #888; font-size: 12px; }
+        .sp-resp-form .sp-erro { color: #d92d20; font-size: 12px; margin: 4px 0 0; }
+        .sp-aguardando { margin: 10px 0 0; font-size: 12px; color: #888; }
+                .sp-chamado-status { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+        .sp-chamado-status--aberto { background: #fdf3f1; color: var(--maroon); }
+        .sp-chamado-status--andamento { background: #fff4d6; color: #8a6100; }
+        .sp-chamado-status--ok { background: #e3f6ea; color: #1b7a43; }
+        .sp-modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+        .sp-modal.is-open { display: flex; }
+        .sp-modal-box { background: #fff; border-radius: 16px; padding: 26px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; }
+        .sp-modal-box h3 { margin: 0 0 4px; color: var(--maroon); }
+        .sp-modal-box > p { margin: 0 0 16px; font-size: 13px; color: #666; }
+        .sp-modal-box label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+        .sp-modal-box input[type=text], .sp-modal-box textarea { width: 100%; box-sizing: border-box; border: 1px solid #e3d2d2; border-radius: 10px; padding: 10px 12px; font: inherit; }
+        .sp-modal-box textarea { min-height: 120px; resize: vertical; }
+        .sp-modal-box .sp-erro { color: #d92d20; font-size: 12px; margin: 4px 0 0; }
+        .sp-modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+        .sp-modal-acoes button { border: 0; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+        .sp-btn-cancelar { background: #f3eaea; color: #555; }
+        .sp-btn-enviar { background: var(--maroon); color: #fff; }
+    </style>
+
+    <div class="sp-modal {{ $errors->hasAny(['assunto', 'descricao', 'anexo']) ? 'is-open' : '' }}" id="spChamadoModal" aria-hidden="{{ $errors->hasAny(['assunto', 'descricao', 'anexo']) ? 'false' : 'true' }}">
+        <div class="sp-modal-box" role="dialog" aria-modal="true" aria-labelledby="spChamadoTitulo">
+            <h3 id="spChamadoTitulo">Falar com a equipe</h3>
+            <p>Conte o que aconteceu. O chamado chega direto para a equipe gestora do Vênus.</p>
+
+            <form action="{{ route('suporte.chamado') }}" method="POST" enctype="multipart/form-data" id="spChamadoForm">
+                @csrf
+
+                <label for="spAssunto">Assunto</label>
+                <input type="text" id="spAssunto" name="assunto" maxlength="150" value="{{ old('assunto') }}" required>
+                @error('assunto') <p class="sp-erro">{{ $message }}</p> @enderror
+
+                <label for="spDescricao">Descreva o problema</label>
+                <textarea id="spDescricao" name="descricao" maxlength="2000" required>{{ old('descricao') }}</textarea>
+                @error('descricao') <p class="sp-erro">{{ $message }}</p> @enderror
+
+                <label for="spAnexo">Anexo (opcional · JPG, PNG ou PDF até 2 MB)</label>
+                <input type="file" id="spAnexo" name="anexo" accept=".jpg,.jpeg,.png,.pdf">
+                @error('anexo') <p class="sp-erro">{{ $message }}</p> @enderror
+
+                <div class="sp-modal-acoes">
+                    <button type="button" class="sp-btn-cancelar" id="spChamadoCancelar">Cancelar</button>
+                    <button type="submit" class="sp-btn-enviar">Enviar chamado</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var modal = document.getElementById('spChamadoModal');
+            function abrir(e) { if (e) e.preventDefault(); modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.getElementById('spAssunto').focus(); }
+            function fechar() { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); }
+            document.querySelectorAll('[data-abrir-chamado]').forEach(function (a) { a.addEventListener('click', abrir); });
+            document.getElementById('spChamadoCancelar').addEventListener('click', fechar);
+            modal.addEventListener('click', function (e) { if (e.target === modal) fechar(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
+        })();
+    </script>
+
+>>>>>>> bd1144e (atualiza tudo)
 </body>
 
 </html>

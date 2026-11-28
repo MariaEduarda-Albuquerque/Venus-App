@@ -6,34 +6,22 @@ use Illuminate\Database\Eloquent\Model;
 
 class DenunciaAcao extends Model
 {
-    protected $table = 'tbdenunciaacao';
-
-    protected $primaryKey = 'codDenunciaAcao';
-
-    const CREATED_AT = 'dataAcao';
-    const UPDATED_AT = null;
+    protected $table = 'tbDenunciaAcao';
 
     protected $fillable = [
-        'codDenuncia',
-        'codAdmin',
+        'idDenuncia',
+        'idAdmin',
         'acaoTomada',
         'justificativa',
-        'dataAcao',
     ];
 
-    protected function casts(): array
+    public function denuncia()
     {
-        return [
-            'dataAcao' => 'datetime',
-        ];
+        return $this->belongsTo(Denuncia::class, 'idDenuncia', 'codDenuncia');
     }
 
-    public function tbdenuncia()
+    public function admin()
     {
-        return $this->belongsTo(
-            Denuncia::class,
-            'codDenuncia',
-            'codDenuncia'
-        );
+        return $this->belongsTo(User::class, 'idAdmin', 'codAdmin');
     }
 }

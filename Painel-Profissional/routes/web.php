@@ -11,17 +11,31 @@ use App\Http\Controllers\RelatorioController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\PublicacaoController;
 use App\Http\Controllers\GoogleAuthController;
+<<<<<<< HEAD
 use App\Http\Controllers\SuporteContatoController;
 
+=======
+use App\Http\Controllers\SuporteController;
+>>>>>>> bd1144e (atualiza tudo)
 
 
 //Públicas
 Route::get('/', [UserController::class, 'index'])->name('auth.index');
 Route::post('user.cadastro', [UserController::class, 'store'])->name('cadastro.store');
 Route::get('user.cadastro/verificar', [UserController::class, 'verificarDuplicidade'])->name('cadastro.verificar');
+<<<<<<< HEAD
 Route::post('/login', [UserController::class, 'login'])->name('auth.login');
 Route::post('/logout', [UserController::class, 'logout'])->name('auth.logout');
 
+=======
+Route::post('/login', [UserController::class, 'login'])->middleware('throttle:10,1')->name('auth.login');
+Route::post('/logout', [UserController::class, 'logout'])->name('auth.logout');
+
+// Reenvio de documentos (link enviado por e-mail quando o cadastro fica com pendência)
+Route::get('user.reenviar-documentos/{chave}', [UserController::class, 'reenviarDocumentos'])->name('reenvio.documentos');
+Route::post('user.reenviar-documentos/{chave}', [UserController::class, 'salvarReenvioDocumentos'])->middleware('throttle:10,1')->name('reenvio.documentos.salvar');
+
+>>>>>>> bd1144e (atualiza tudo)
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 
@@ -50,7 +64,10 @@ Route::get('/configuracoes', [UserController::class, 'configuracoes'])->name('pa
 
 Route::get('/caixa-de-entrada', [UserController::class, 'caixaEntrada'])->name('caixa-de-entrada');
 Route::get('/caixa-de-entrada/conversas', [MensagemController::class, 'conversas']);
+<<<<<<< HEAD
 Route::get('/caixa-de-entrada/buscar', [MensagemController::class, 'buscar']);
+=======
+>>>>>>> bd1144e (atualiza tudo)
 Route::get('/caixa-de-entrada/mensagens/{id}', [MensagemController::class, 'mensagens']);
 Route::post('/caixa-de-entrada/enviar', [MensagemController::class, 'enviar']);
 
@@ -79,6 +96,13 @@ Route::get('/relatorios/exportar', [RelatorioController::class, 'exportar'])->na
 Route::get('/relatorios/planilha', [RelatorioController::class, 'planilha'])->name('relatorios.planilha');
 
 Route::get('/suporte', [UserController::class, 'suporte'])->name('painel.suporte');
+<<<<<<< HEAD
+=======
+Route::get('/suporte/chamado/{id}/anexo', [SuporteController::class, 'anexoChamado'])->whereNumber('id')->name('suporte.anexo.chamado');
+Route::get('/suporte/resposta/{id}/anexo/{n}', [SuporteController::class, 'anexoResposta'])->whereNumber(['id', 'n'])->name('suporte.anexo.resposta');
+Route::post('/suporte/chamado/{id}/responder', [SuporteController::class, 'responder'])->whereNumber('id')->middleware('throttle:20,1')->name('suporte.responder');
+Route::post('/suporte/chamado', [SuporteController::class, 'store'])->middleware('throttle:10,1')->name('suporte.chamado');
+>>>>>>> bd1144e (atualiza tudo)
     
 Route::get('/dashboard', [UserController::class, 'dashboard'])->name('painel.dashboard');
 
@@ -94,6 +118,9 @@ Route::put('user.mudar-senha', [UserController::class, 'atualizarSenha'])->name(
 Route::delete('/excluir-conta', [UserController::class, 'excluirConta'])->name('conta.excluir');
 Route::put('/desativar-conta', [UserController::class, 'desativarConta'])->name('conta.desativar');
 
+<<<<<<< HEAD
 Route::post('/suporte/contato', [SuporteContatoController::class, 'store'])->name('suporte.enviar');
 
+=======
+>>>>>>> bd1144e (atualiza tudo)
 });

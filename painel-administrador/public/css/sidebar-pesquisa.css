@@ -14,11 +14,11 @@ body {
 
 body {
     font-family: 'Nunito', Arial, Helvetica, sans-serif;
-    font-size: 14px;
+    font-size: calc(14px + 1px);
     display: flex;
     min-height: 100vh;
     background-color: #FAF8F8;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 :root {
@@ -45,6 +45,7 @@ body {
     flex-direction: column;
     position: sticky;
     top: 0;
+    align-self: flex-start;
     height: 100vh;
     overflow: auto;
     transition: width .2s;
@@ -57,7 +58,7 @@ body {
 
 .logo {
     color: var(--wine);
-    font-size: 26px;
+    font-size: calc(26px + 1px);
     font-weight: 800;
     padding: 4px 10px 18px;
     letter-spacing: -.5px;
@@ -66,7 +67,7 @@ body {
 
 .logo small {
     display: block;
-    font-size: 11px;
+    font-size: calc(11px + 1px);
     font-weight: 600;
     color: var(--mute);
     letter-spacing: 0;
@@ -77,7 +78,7 @@ body {
 }
 
 .nl {
-    font-size: 11px;
+    font-size: calc(11px + 1px);
     font-weight: 800;
     color: #B3A5A9;
     letter-spacing: .7px;
@@ -94,7 +95,7 @@ body {
     border-radius: 10px;
     color: var(--mute);
     font-weight: 600;
-    font-size: 13px;
+    font-size: calc(13px + 1px);
     text-align: left;
     white-space: nowrap;
     background: none;
@@ -132,7 +133,7 @@ body {
 .nav .bd {
     background: var(--wine);
     color: #fff;
-    font-size: 11px;
+    font-size: calc(11px + 1px);
     font-weight: 800;
     border-radius: 99px;
     padding: 1px 7px;
@@ -166,7 +167,7 @@ body {
 
 .sub .nav {
     padding: 6px 10px;
-    font-size: 13px;
+    font-size: calc(13px + 1px);
 }
 
 .spacer {
@@ -381,7 +382,7 @@ body {
 }
 
 .logout-caixa h3 {
-    font-size: 18px;
+    font-size: calc(18px + 1px);
     font-weight: 800;
 }
 
@@ -470,7 +471,7 @@ body {
 }
 
 .confirma-caixa h3 {
-    font-size: 18px;
+    font-size: calc(18px + 1px);
     font-weight: 800;
 }
 

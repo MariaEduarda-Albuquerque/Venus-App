@@ -34,6 +34,10 @@ class User extends Authenticatable
         'googleIdProfissional',
         'categoriaProfissional',
         'especialidadeProfissionalSaude',
+<<<<<<< HEAD
+=======
+        'conselhoClasseProfissionalSaude',
+>>>>>>> bd1144e (atualiza tudo)
         'apresentacaoProfissional',
         'paisProfissional',
         'cidadeProfissional',
@@ -48,6 +52,10 @@ class User extends Authenticatable
         'statusConta',
         'comprovanteConselhoClasseProfissional',
         'documentoComplementarProfissional',
+<<<<<<< HEAD
+=======
+        'motivoVerificacao',
+>>>>>>> bd1144e (atualiza tudo)
     ];
 
     /**
@@ -71,4 +79,8 @@ class User extends Authenticatable
             'duasEtapasAtiva' => 'boolean',
         ];
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> bd1144e (atualiza tudo)

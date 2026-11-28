@@ -1,11 +1,21 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $__env->yieldContent('titulo', 'Painel Administrativo - Vênus'); ?></title>
 
     <link rel="icon" type="image/png" href="<?php echo e(asset('images/favicon.png')); ?>">
+
+    <script>
+    (function () {
+        var escolha = localStorage.getItem('tema') || 'sistema';
+        var escuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var aplicado = escolha === 'sistema' ? (escuro ? 'escuro' : 'claro') : escolha;
+        document.documentElement.setAttribute('data-tema', aplicado);
+    })();
+</script>
 
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>

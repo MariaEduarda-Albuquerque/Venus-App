@@ -2,55 +2,34 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Model;
 
-class User extends Authenticatable
+class User extends Model
 {
-    use HasFactory, Notifiable;
+    protected $table = 'tbadmin';
 
-    protected $table = 'tbprofissionalsaude';
-
-    protected $primaryKey = 'codProfissionalSaude';
+    protected $primaryKey = 'codAdmin';
 
     const CREATED_AT = 'dataCadastro';
     const UPDATED_AT = 'dataAtualizacao';
 
     protected $fillable = [
-        'nomeProfissionalSaude',
-        'emailProfissionalSaude',
-        'senhaProfissionalSaude',
-        'telProfissionalSaude',
-        'categoriaProfissional',
-        'especialidadeProfissionalSaude',
-        'apresentacaoProfissional',
-        'statusVerificacao',
+        'nomeAdmin',
+        'emailAdmin',
+        'telAdmin',
+        'senhaAdmin',
+        'paisAdmin',
+        'cidadeAdmin',
+        'ufAdmin',
+        'cepAdmin',
+        'ruaAdmin',
+        'numeroAdmin',
+        'complementoAdmin',
+        'nrFiscalAdmin',
         'statusConta',
     ];
 
     protected $hidden = [
-        'senhaProfissionalSaude',
+        'senhaAdmin',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'senhaProfissionalSaude' => 'hashed',
-            'dataCadastro' => 'datetime',
-            'dataAtualizacao' => 'datetime',
-            'duasEtapasAtiva' => 'boolean',
-        ];
-    }
-
-    public function getAuthPasswordName(): string
-    {
-        return 'senhaProfissionalSaude';
-    }
-
-    public function getAuthPassword(): string
-    {
-        return $this->senhaProfissionalSaude;
-    }
 }

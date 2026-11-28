@@ -14,7 +14,7 @@
     --mute: #7E7075;
 
     /* 14px em telas pequenas, 17px em ~1900px, até 20px em monitores grandes */
-    font-size: clamp(14px, .45vw + 8.4px, 20px);
+    font-size: calc(clamp(14px, .45vw + 8.4px, 20px) + 1px);
 
     width: 100%;
     padding: 4.7em 1.2em 2.5em;

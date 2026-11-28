@@ -24,7 +24,7 @@
     --sombra: 0 1px 2px rgba(60, 20, 30, .04), 0 4px 16px rgba(60, 20, 30, .04);
 
     /* 14px em telas pequenas, 17px em ~1900px, até 20px em monitores grandes */
-    font-size: clamp(14px, .45vw + 8.4px, 20px);
+    font-size: calc(clamp(14px, .45vw + 8.4px, 20px) + 1px);
 
     width: 100%;
     padding: 0 0 2.5em; /* o espaçamento lateral já vem do layout */
@@ -407,7 +407,7 @@
 .dst-campo input:focus,
 .dst-campo textarea:focus,
 .dst-campo select:focus {
-    /* border-color: var(--wine); */
+    border-color: var(--wine);
     box-shadow: 0 0 0 3px var(--rose);
     background: #fff;
 }
@@ -1325,17 +1325,66 @@
     background-position: center;
     background-repeat: no-repeat;
 }
+/* ---------- Botão "Editar" no card do destaque ---------- */
+.dst-destaque-titulo .dst-destaque-editar {
+    margin-left: auto;
+}
 
-/* =========================================================
-   CORREÇÃO - Borda duplicada no campo de Tags
-   O input de dentro não desenha foco nenhum; quem desenha
-   é o contêiner (.dst-tags:focus-within).
-   ========================================================= */
-.dst-campo .dst-tags input,
-.dst-campo .dst-tags input:focus,
-.dst-campo .dst-tags input:focus-visible {
-    border: 0;
-    outline: 0;
-    box-shadow: none;
-    background: none;
+/* ---------- Card do destaque: "Editar" no canto direito e capa na prévia ---------- */
+.dst-destaque {
+    display: block;
+}
+
+.dst-destaque-cabeca {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .7em;
+}
+
+.dst-destaque-corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(240px, 26vw, 520px));
+    gap: 1.4em;
+    align-items: start;
+}
+
+.dst-imagem {
+    position: relative;
+    min-height: 12em;
+}
+
+.dst-imagem.tem-foto {
+    padding: 0;
+    aspect-ratio: 4 / 3;
+}
+
+/* A foto preenche o quadro inteiro */
+.dst-imagem img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Com foto, o texto da mensagem fica só para leitores de tela */
+.dst-imagem.tem-foto span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+    .dst-destaque-corpo {
+        grid-template-columns: 1fr;
+    }
+
+    .dst-destaque-corpo .dst-imagem {
+        order: -1;
+    }
 }

@@ -1,0 +1,14 @@
+npm install
+npm install axios@^1.7.2
+npm install @react-navigation/native@^6.1.18 @react-navigation/native-stack@^6.11.0
+npx expo install react-native-screens react-native-safe-area-context
+npx expo install react-native-web react-dom @expo/metro-runtime
+npx expo install expo-font @expo/vector-icons
+npm install @expo-google-fonts/bricolage-grotesque@^0.4.1 @expo-google-fonts/nunito@^0.4.2
+npx expo install react-native-svg
+npx expo install @react-native-async-storage/async-storage
+npx expo install react-native-maps expo-location expo-notifications
+npx expo install expo-image-picker
+npx expo install expo-clipboard
+npx expo install @react-native-community/datetimepicker
+npm install react-native-modal-datetime-picker@^18.0.0

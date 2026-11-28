@@ -9,7 +9,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('tbprofissionalsaude', function (Blueprint $table) {
+<<<<<<< HEAD
             $table->string('ruaProfissional', 150)->nullable()->after('cepProfissional');
+=======
+            if (!Schema::hasColumn('tbprofissionalsaude', 'ruaProfissional')) {
+                $table->string('ruaProfissional', 150)->nullable()->after('cepProfissional');
+            }
+>>>>>>> bd1144e (atualiza tudo)
         });
     }
 

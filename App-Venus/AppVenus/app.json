@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "App Saúde da Mulher",
+    "slug": "app-saude-mulher",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.appsaudemulher.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "O Vênus usa sua localização para mostrar as unidades de saúde mais perto de você."
+      }
+    },
+    "android": {
+      "package": "com.appsaudemulher.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O Vênus usa sua localização para mostrar as unidades de saúde mais perto de você."
+        }
+      ]
+    ]
+  }
+}

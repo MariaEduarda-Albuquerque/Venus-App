@@ -13,27 +13,24 @@ class Conteudo extends Model
     const CREATED_AT = 'dataCriacao';
     const UPDATED_AT = 'dataAtualizacao';
 
-    // enum('rascunho','em_revisao','publicado','recusado')
-    const STATUS_RASCUNHO  = 'rascunho';
-    const STATUS_ANALISE   = 'em_revisao';
-    const STATUS_PUBLICADO = 'publicado';
-    const STATUS_RECUSADO  = 'recusado';
-
     protected $fillable = [
+        'codAdmin',
         'tituloConteudo',
         'objetivoConteudo',
         'corpoConteudo',
-        'fontesConteudo',
         'capaConteudo',
         'tempoLeituraMinutos',
         'codTipoCategoria',
         'codTipoConteudo',
         'codProfissionalSaude',
-        'codAdminCriador',
         'statusConteudo',
-        'dataEnvio',
         'motivoRecusaConteudo',
         'dataPublicacao',
+        'visualizacoesConteudo',
+        'curtidasConteudo',
+        'inscritasConteudo',
+        'arquivadoEm',
+        'dataPlanejadaConteudo',
         'dataRevisaoConteudo',
         'publicoAlvoConteudo',
         'periodoInicioConteudo',
@@ -41,6 +38,7 @@ class Conteudo extends Model
         'tagsConteudo',
         'mensagemPrincipalConteudo',
         'chamadaAcaoConteudo',
+        'fontesConteudo',
         'fundoConteudo',
     ];
 
@@ -49,19 +47,29 @@ class Conteudo extends Model
         return [
             'dataCriacao' => 'datetime',
             'dataAtualizacao' => 'datetime',
-            'dataEnvio' => 'datetime',
             'dataPublicacao' => 'datetime',
+            'arquivadoEm' => 'datetime',
             'dataRevisaoConteudo' => 'datetime',
+            'dataPlanejadaConteudo' => 'date',
             'periodoInicioConteudo' => 'date',
             'periodoFimConteudo' => 'date',
-            'dataPlanejadaConteudo' => 'date',
-            'arquivadoEm' => 'datetime',
+            'tempoLeituraMinutos' => 'integer',
+            'visualizacoesConteudo' => 'integer',
+            'curtidasConteudo' => 'integer',
+            'inscritasConteudo' => 'integer',
         ];
     }
 
-    /* ---------- Relações ---------- */
+    public function categoria()
+    {
+        return $this->belongsTo(
+            CategoriaConteudo::class,
+            'codTipoCategoria',
+            'codTipoCategoria'
+        );
+    }
 
-    public function tipoConteudo()
+    public function formato()
     {
         return $this->belongsTo(
             TipoConteudo::class,
@@ -70,101 +78,101 @@ class Conteudo extends Model
         );
     }
 
-    public function tipoCategoria()
-    {
-        return $this->belongsTo(
-            TipoCategoria::class,
-            'codTipoCategoria',
-            'codTipoCategoria'
-        );
-    }
-
-    // ATENÇÃO: a tabela `users` é a padrão do Laravel. O profissional está em
-    // `tbprofissionalsaude`. Se você tiver um model para ela (ex.: Profissional),
-    // troque User::class por ele. A tela de revisão NÃO depende desta relação.
-    public function profissional()
+    public function admin()
     {
         return $this->belongsTo(
             User::class,
+            'codAdmin',
+            'codAdmin'
+        );
+    }
+
+    public function profissional()
+    {
+        return $this->belongsTo(
+            Profissional::class,
             'codProfissionalSaude',
             'codProfissionalSaude'
         );
     }
 
-    /* ---------- Escopos ---------- */
+    const GRUPOS = [
+        'rascunho' => 'Rascunho',
+        'revisao' => 'Em revisão',
+        'publicado' => 'Publicado',
+        'recusado' => 'Recusado',
+    ];
 
-    // Só o que foi enviado para revisão ou já decidido (exclui rascunhos)
-    public function scopeParaRevisao($query)
+    private const GRUPO_POR_STATUS = [
+        'rascunho' => 'rascunho',
+        'em_revisao' => 'revisao',
+        'publicado' => 'publicado',
+        'recusado' => 'recusado',
+
+        'Rascunho' => 'rascunho',
+        'Pendente' => 'revisao',
+        'Em revisão' => 'revisao',
+        'Em análise' => 'revisao',
+        'Publicado' => 'publicado',
+        'Recusado' => 'recusado',
+    ];
+
+    public function grupoStatus(): string
     {
-        return $query->whereIn('tbconteudo.statusConteudo', [
-            self::STATUS_ANALISE,
-            self::STATUS_PUBLICADO,
-            self::STATUS_RECUSADO,
-        ]);
+        return self::GRUPO_POR_STATUS[$this->statusConteudo] ?? 'rascunho';
     }
 
-    // Traz autor (profissional ou admin), tipo e categoria em uma consulta só.
-    // Cria as colunas: autor_nome, autor_email, autor_cargo, tipo_nome, categoria_nome
-    public function scopeComAutor($query)
+    public function nomeAutor(): string
     {
-        return $query
-            ->leftJoin('tbprofissionalsaude as p', 'p.codProfissionalSaude', '=', 'tbconteudo.codProfissionalSaude')
-            ->leftJoin('tbadmin as a', 'a.codAdmin', '=', 'tbconteudo.codAdminCriador')
-            ->leftJoin('tbtipoconteudo as tc', 'tc.codTipoConteudo', '=', 'tbconteudo.codTipoConteudo')
-            ->leftJoin('codtipocategoria as cat', 'cat.codTipoCategoria', '=', 'tbconteudo.codTipoCategoria')
-            ->select('tbconteudo.*')
-            ->selectRaw("COALESCE(p.nomeProfissionalSaude, a.nomeAdmin, 'Equipe Vênus') as autor_nome")
-            ->selectRaw("COALESCE(p.emailProfissionalSaude, a.emailAdmin, '—') as autor_email")
-            ->selectRaw("COALESCE(p.especialidadeProfissionalSaude, p.categoriaProfissional, 'Administração') as autor_cargo")
-            ->selectRaw('tc.descricaoTipoConteudo as tipo_nome')
-            ->selectRaw('cat.nomeTipoCategoria as categoria_nome');
+        return $this->profissional?->nomeProfissionalSaude
+            ?? $this->admin?->nomeAdmin
+            ?? 'Autor desconhecido';
     }
 
-    /* ---------- Acessores ---------- */
-
-    // CO000006
-    public function getCodigoAttribute(): string
+    // Código mostrado na tela: CO000011
+    public function codigo(): string
     {
-        return 'CO' . str_pad((string) $this->getKey(), 6, '0', STR_PAD_LEFT);
+        return 'CO' . str_pad((string) $this->codConteudo, 6, '0', STR_PAD_LEFT);
     }
 
-    // Chave usada pelo front: analise | publicado | recusado
-    public function getStatusUiAttribute(): string
+    // Fontes: usa a coluna própria (conteúdos do profissional); se vazia, as do fim do texto (conteúdos do admin)
+    public function fontesTexto(): string
     {
-        return match ($this->statusConteudo) {
-            self::STATUS_PUBLICADO => 'publicado',
-            self::STATUS_RECUSADO  => 'recusado',
-            default                => 'analise',
-        };
+        $coluna = trim((string) $this->fontesConteudo);
+
+        return $coluna !== '' ? $coluna : $this->fontes();
     }
 
-    /* ---------- Regras ---------- */
-
-    public function publicado(): bool
+    public function textoSemFontes(): string
     {
-        return $this->statusConteudo === self::STATUS_PUBLICADO;
+        return trim(
+            explode(
+                "\n\nFontes e referências:\n",
+                (string) $this->corpoConteudo,
+                2
+            )[0]
+        );
     }
 
-    public function emAnalise(): bool
+    public function fontes(): string
     {
-        return $this->statusConteudo === self::STATUS_ANALISE;
-    }
-
-    public function editavel(): bool
-    {
-        return in_array(
-            $this->statusConteudo,
-            [self::STATUS_RASCUNHO, self::STATUS_RECUSADO],
-            true
+        return trim(
+            explode(
+                "\n\nFontes e referências:\n",
+                (string) $this->corpoConteudo,
+                2
+            )[1] ?? ''
         );
     }
 
     public static function calcularTempoLeitura(?string $texto): int
     {
-        preg_match_all('/[\p{L}\p{N}]+/u', strip_tags($texto ?? ''), $matches);
+        preg_match_all(
+            '/[\p{L}\p{N}]+/u',
+            strip_tags($texto ?? ''),
+            $palavras
+        );
 
-        $palavras = count($matches[0]);
-
-        return max(1, (int) ceil($palavras / 200));
+        return max(1, (int) ceil(count($palavras[0]) / 200));
     }
 }

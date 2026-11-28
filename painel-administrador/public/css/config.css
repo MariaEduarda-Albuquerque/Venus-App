@@ -26,7 +26,7 @@
     padding-bottom: 2.5rem;
 
     font-family: 'Nunito', system-ui, sans-serif;
-    font-size: .875rem;
+    font-size: calc(.875rem + 1px);
     line-height: 1.4;
     color: var(--ink);
 }
@@ -49,16 +49,6 @@
     background: none;
     border: 0;
     cursor: pointer;
-    
-}
-
-.cfg-topo > button{
-    font: inherit;
-    color: inherit;
-    border: 0;
-    cursor: pointer;
-    color: white;
-    background-color: var(--wine);
 }
 
 .cfg-page :focus-visible {
@@ -76,14 +66,14 @@
 /* Monitores grandes: mais espaço e texto um pouco maior */
 @media (min-width: 100rem) {
     .cfg-page {
-        font-size: .9375rem;
+        font-size: calc(.9375rem + 1px);
         max-width: 100rem;
     }
 }
 
 @media (min-width: 140rem) {
     .cfg-page {
-        font-size: 1rem;
+        font-size: calc(1rem + 1px);
         max-width: 112rem;
     }
 }
@@ -112,7 +102,7 @@
 }
 
 .cfg-topo h1 {
-    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+    font-size: calc(clamp(1.375rem, 1.1rem + 1vw, 1.75rem) + 1px);
     font-weight: 800;
     letter-spacing: -.4px;
 }
@@ -172,7 +162,7 @@
     border-radius: 50%;
     background: var(--wine);
     color: #fff;
-    font-size: 1.125rem;
+    font-size: calc(1.125rem + 1px);
     font-weight: 800;
 }
 
@@ -598,7 +588,7 @@
 }
 
 .cfg-modal-caixa h3 {
-    font-size: 1.125rem;
+    font-size: calc(1.125rem + 1px);
     font-weight: 800;
 }
 

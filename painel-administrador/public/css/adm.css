@@ -8,7 +8,7 @@
 }
 
 .head h1 {
-    font-size: 22px;
+    font-size: calc(22px + 1px);
     font-weight: 800;
     letter-spacing: -.4px;
 }
@@ -19,7 +19,7 @@
     gap: 6px;
     align-items: center;
     font-weight: 600;
-    font-size: 13px;
+    font-size: calc(13px + 1px);
     background: none;
     border: none;
     cursor: pointer;
@@ -43,7 +43,7 @@
     padding: 12px 16px;
     margin-bottom: 18px;
     color: var(--wine-d);
-    font-size: 13px;
+    font-size: calc(13px + 1px);
     flex-wrap: wrap;
 }
 
@@ -58,7 +58,7 @@
     padding: 8px 14px;
     border-radius: 10px;
     font-weight: 700;
-    font-size: 13px;
+    font-size: calc(13px + 1px);
     transition: .15s;
     border: none;
     cursor: pointer;
@@ -89,7 +89,7 @@
 
 .btn.s {
     padding: 6px 12px;
-    font-size: 12px;
+    font-size: calc(12px + 1px);
 }
 
 .grid {
@@ -132,7 +132,7 @@
 }
 
 .kpi b {
-    font-size: 22px;
+    font-size: calc(22px + 1px);
     font-weight: 800;
     letter-spacing: -.5px;
     display: block;
@@ -141,29 +141,29 @@
 
 .kpi span {
     color: var(--mute);
-    font-size: 12px;
+    font-size: calc(12px + 1px);
 }
 
 .up {
     color: var(--ok, #2E8B63);
     font-weight: 700;
-    font-size: 11px;
+    font-size: calc(11px + 1px);
 }
 
 .dn {
     color: var(--wine);
     font-weight: 700;
-    font-size: 11px;
+    font-size: calc(11px + 1px);
 }
 
 .card h3 {
-    font-size: 14px;
+    font-size: calc(14px + 1px);
     font-weight: 800;
 }
 
 .sm {
     color: var(--mute);
-    font-size: 11px;
+    font-size: calc(11px + 1px);
 }
 
 .row {
@@ -172,7 +172,7 @@
     gap: 10px;
     padding: 9px 0;
     border-bottom: 1px solid var(--line);
-    font-size: 13px;
+    font-size: calc(13px + 1px);
 }
 
 .row:last-child {
@@ -192,7 +192,7 @@
     color: var(--wine);
     border-radius: 99px;
     padding: 2px 9px;
-    font-size: 11px;
+    font-size: calc(11px + 1px);
     font-weight: 700;
     white-space: nowrap;
 }
@@ -251,7 +251,7 @@
 }
 
 .cal-h h3 {
-    font-size: 20px;
+    font-size: calc(20px + 1px);
     text-transform: capitalize;
 }
 
@@ -286,7 +286,7 @@
 
 .cal-w {
     color: var(--mute);
-    font-size: 12px;
+    font-size: calc(12px + 1px);
     font-weight: 800;
     padding: 6px 0;
 }
@@ -295,7 +295,7 @@
     aspect-ratio: 1;
     border-radius: 12px;
     font-weight: 700;
-    font-size: 15px;
+    font-size: calc(15px + 1px);
     display: grid;
     place-items: center;
     transition: .15s;
@@ -368,7 +368,7 @@
     transition: .3s;
     z-index: 50;
     font-weight: 700;
-    font-size: 13px;
+    font-size: calc(13px + 1px);
 }
 
 .toast.show {

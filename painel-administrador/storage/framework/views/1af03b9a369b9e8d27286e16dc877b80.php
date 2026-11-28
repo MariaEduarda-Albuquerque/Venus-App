@@ -1,131 +1,88 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Administrativo - Vênus</title>
-    <link rel="stylesheet" href="<?php echo e(asset('css/adm.css')); ?>">
+    <title>Login Administrador - Vênus</title>
+    <link rel="icon" type="image/png" href="<?php echo e(asset('images/favicon.png')); ?>">
+    <link rel="stylesheet" href="<?php echo e(asset('css/login.css')); ?>">
 </head>
 <body>
-   <aside class="sidebar" id="sidebar">
-
-        <h1 class="tituloAberto">Vênus</h1>
-        <h1 class="tituloFechado">V.</h1>
-
-        <ul>
-          <li class="itemsSidebar">
-            <div class="topoItem">
-              <img src="<?php echo e(asset('images/dashboard.png')); ?>" alt="">
-              <span>Painel</span>
-              <img class="imgMaisOpcoes" src="<?php echo e(asset('images/chevron-down.png')); ?>" alt="">
-            </div>
-            <ul class="submenu">
-              <li>Relatório</li>
-              <li>GRC</li>
-              <li>Logística</li>
-            </ul>
-          </li>
-          <img class="iconeOpcoes" src="<?php echo e(asset('images/dashboard.png')); ?>" alt="">
-        </ul>
-
-        <ul>
-          <li class="itemsSidebar">
-            <div class="topoItem">
-              <img src="<?php echo e(asset('images/file-report.png')); ?>" alt="">
-              <span>Relatórios</span>
-              <img class="imgMaisOpcoes" src="<?php echo e(asset('images/chevron-down.png')); ?>" alt="">
-            </div>
-            <ul class="submenu">
-              <li>Financeiro</li>
-              <li>Operacional</li>
-              <li>Estatísticas</li>
-            </ul>
-          </li>
-          <img class="iconeOpcoes" src="<?php echo e(asset('images/file-report.png')); ?>" alt="">
-        </ul>
-
-        <ul>
-            <li class="itemsSidebar">
-                <div class="topoItem">
-                    <img src="<?php echo e(asset('images/history.png')); ?>" alt="">
-                    <span>Histórico</span>
-                    <img class="imgMaisOpcoes" src="<?php echo e(asset('images/chevron-down.png')); ?>" alt="">
-                </div>
-                <ul class="submenu">
-                    <li>Logs</li>
-                    <li>Ações</li>
-                </ul>
-            </li>
-            <img class="iconeOpcoes" src="<?php echo e(asset('images/history.png')); ?>" alt="">
-        </ul>
-
-        <ul>
-            <li class="itemsSidebar">
-                <div class="topoItem">
-                <img src="<?php echo e(asset('images/file-detail.png')); ?>" alt="">
-                <span>Conteúdos</span>
-                <img class="imgMaisOpcoes" src="<?php echo e(asset('images/chevron-down.png')); ?>" alt="">
-                </div>
-                <ul class="submenu">
-                <a href="/Conteudo-Aprender">
-                    <li>Aprender</li>
-                </a>
-                <li>Documentos</li>
-                <li>Imagens</li>
-                </ul>
-            </li>
-            <img class="iconeOpcoes" src="<?php echo e(asset('images/file-deitail.png')); ?>" alt="">
-        </ul>
-
-        <ul class="itemsSidebar">
-            <li class="topoItem-sup-msg">
-                <img src="<?php echo e(asset('images/message-circle-detail.png')); ?>" alt="">
-                <span>Conversas</span>
-            </li>
-            <img class="iconeOpcoes" src="<?php echo e(asset('images/message-circle-detail.png')); ?>" alt="">
-        </ul>
-
-        <ul class="itemsSidebar">
-            <li class="topoItem-sup-msg">
-                <img src="<?php echo e(asset('images/headphone-mic.png')); ?>" alt="">
-                <span>Suporte</span>
-            </li>
-            <img class="iconeOpcoes" src="<?php echo e(asset('images/headphone-mic.png')); ?>" alt="">
-        </ul>
-
-    </aside>
-
     <div class="direita">
-
-        <div class="form">
-
-            <div class="menu-btn" id="menuBtn">
-                ☰
-            </div>
-
-            <button type="submit" class="btn-logo">
-                <img src="<?php echo e(asset('images/lupa.png')); ?>" alt="Enviar">
-            </button>
-
-            <form action="">
-                <input type="text" id="pesquisar" name="pesquisar" placeholder="Pesquisar...">
-            </form>
-
-            <a href="">
-                <div class="btn-pesquisar">
-                    <img src="<?php echo e(asset('images/notification.png')); ?>" alt="">
-                </div>
-            </a>
-
-            <a href="">
-                <div class="btn-pesquisar">
-                    <img src="<?php echo e(asset('images/perfil.png')); ?>" alt="">
-                </div>
-            </a>
-        </div>
-
     </div>
 
-    <script src="<?php echo e(asset('js/adm.js')); ?>"></script>
+    <div class="esquerda">
+        <form action="<?php echo e(route('auth.login')); ?>" method="post" novalidate>
+        <?php echo csrf_field(); ?>
+            <div class="titulo-subtitulo">
+                <h1>Login ADM</h1>
+                <p>Entre no site para gerenciar e administrar o nosso aplicativo e o site de profissional.</p>
+            </div>
+
+                <?php if($errors->any()): ?>
+                    <div class="erro-login" role="alert">
+                        <ul>
+                            <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <li><p><?php echo e($error); ?></p></li>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <?php if(session('erro')): ?>
+                    <div class="erro-login" role="alert">
+                        <p><?php echo e(session('erro')); ?></p>
+                    </div>
+                <?php endif; ?>
+
+                <?php if(session('sucesso')): ?>
+                    <div class="sucesso-login" role="status">
+                        <p><?php echo e(session('sucesso')); ?></p>
+                    </div>
+                <?php endif; ?>
+
+            <div class="input-label">
+                <label for="emailAdmin">E-mail</label>
+                <div class="input-com-icone">
+                    <img src="<?php echo e(asset('images/gmail.png')); ?>" alt="" class="icone-input">
+                    <input type="email" id="emailAdmin" name="email" value="<?php echo e(old('email')); ?>" placeholder="email@endereço" autocomplete="email" required autofocus>
+                </div>
+            </div>
+
+            <div class="input-label">
+                <label for="senhaAdmin">Senha</label>
+                <div class="input-com-icone">
+                    <img src="<?php echo e(asset('images/senha.png')); ?>" alt="" class="icone-input">
+                    <input type="password" id="senhaAdmin" name="senha" placeholder="Digite sua senha" autocomplete="current-password" required>
+                    <img src="<?php echo e(asset('images/visibilidade.png')); ?>" alt="Mostrar ou ocultar senha" class="icone-input-direita" id="olho" role="button" tabindex="0">
+                </div>
+            </div>
+
+            <div class="colocar-ladoAlado">
+                <a href="#">Esqueci minha senha</a>
+            </div>
+
+            <button type="submit" class="button-submit">Entrar</button>
+        </form>
+    </div>
+
+    <script>
+        const olho = document.getElementById('olho');
+        const campoSenha = document.getElementById('senhaAdmin');
+
+        function alternarSenha() {
+            const mostrando = campoSenha.type === 'text';
+            campoSenha.type = mostrando ? 'password' : 'text';
+            olho.classList.toggle('ativo', !mostrando);
+        }
+
+        olho.addEventListener('click', alternarSenha);
+        olho.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                alternarSenha();
+            }
+        });
+    </script>
 </body>
 </html><?php /**PATH C:\laravel\Venus-App\Painel-Administrador\resources\views/welcome.blade.php ENDPATH**/ ?>

@@ -8,7 +8,11 @@
     "require": {
         "php": "^8.2",
         "laravel/framework": "^12.0",
+<<<<<<< HEAD
         "laravel/socialite": "^5.33",
+=======
+        "laravel/socialite": "^5.16",
+>>>>>>> bd1144e (atualiza tudo)
         "laravel/tinker": "^2.10.1"
     },
     "require-dev": {

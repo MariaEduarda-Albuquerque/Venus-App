@@ -67,9 +67,17 @@ class GoogleAuthController extends Controller
         if ($user->statusConta == 'Excluída') {
             return redirect('/')->with('erro', 'Esta conta não existe.');
         } elseif ($user->statusVerificacao == 'Em análise') {
+<<<<<<< HEAD
             return redirect('/')->with('erro', 'Esta conta está em análise.');
         } elseif ($user->statusVerificacao == 'Pendência') {
             return redirect('/')->with('erro', 'Esta conta está pendente.');
+=======
+            return redirect('/')->with('erro', 'Esta conta ainda está em análise.');
+        } elseif ($user->statusVerificacao == 'Pendência' && $user->statusConta == 'Suspensa') {
+            return redirect('/')->with('erro', 'Seu cadastro foi recusado. O motivo foi enviado para o seu e-mail.');
+        } elseif ($user->statusVerificacao == 'Pendência') {
+            return redirect('/')->with('erro', 'Precisamos que você reenvie alguns documentos. Use o link enviado para o seu e-mail.');
+>>>>>>> bd1144e (atualiza tudo)
         } elseif ($user->statusConta == 'Suspensa') {
             return redirect('/')->with('erro', 'Esta conta está suspensa.');
         }

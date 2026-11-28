@@ -9,6 +9,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+<<<<<<< HEAD
             \Database\Seeders\TbprofissionalsaudeTableSeeder::class,
             \Database\Seeders\PacientesDemoSeeder::class,
             \Database\Seeders\AgendaDemoSeeder::class,
@@ -19,3 +20,9 @@ class DatabaseSeeder extends Seeder
         ]);
     }
 }
+=======
+            PainelProfissionalSeeder::class,
+        ]);
+    }
+}
+>>>>>>> bd1144e (atualiza tudo)

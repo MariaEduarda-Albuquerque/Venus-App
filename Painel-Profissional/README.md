@@ -225,7 +225,11 @@ Requisitos: XAMPP com PHP 8.2+ (extensões `zip` e `curl` ativadas no `php.ini`)
 7. `php artisan config:clear`
 8. `php artisan serve` e abra **sempre** `http://localhost:8000`
 
+<<<<<<< HEAD
 Se o `composer install` não trouxer o Socialite, rode `composer require laravel/socialite`.
+=======
+O `composer.json` já lista o `laravel/socialite`. Como o `composer.lock` ainda não o inclui, rode **uma vez** `composer update laravel/socialite` (depois disso o `composer install` normal funciona).
+>>>>>>> bd1144e (atualiza tudo)
 
 ## Login com Google
 
@@ -237,3 +241,22 @@ Se o `composer install` não trouxer o Socialite, rode `composer require laravel
 Regras: só entra quem já tem cadastro com o mesmo e-mail da conta Google, com `statusVerificacao` = Aprovado e `statusConta` = Ativa. No primeiro acesso o `googleIdProfissional` é vinculado à conta.
 
 Observação: o controller usa `stateless()` (ambiente local). Em produção, remova o `->stateless()` das duas funções de `GoogleAuthController`.
+<<<<<<< HEAD
+=======
+
+## Reenvio de documentos
+
+Quando o admin pede documentos de um cadastro (`statusVerificacao` = Pendência), ele grava um registro em `tbReenvioDocumentos` (chave única + documentos pedidos: `foto`, `complementar`, `comprovante`) e envia o link por e-mail:
+
+`http://localhost:8000/user.reenviar-documentos/{chave}`
+
+O profissional envia só os arquivos pedidos, o cadastro volta para **Em análise**, o motivo é limpo e o link é apagado (uso único). Links com mais de 7 dias (`REENVIO_VALIDADE_DIAS` no `UserController`) são recusados.
+
+## Banco compartilhado com o painel admin
+
+As migrations que também existem no projeto admin (`motivoVerificacao`, `conselhoClasseProfissionalSaude`, `tbReenvioDocumentos`) checam se já foram aplicadas, então podem rodar em qualquer ordem.
+
+## Integração com o painel admin
+
+Veja `INTEGRACAO.md` (banco compartilhado, pasta de arquivos, fluxo de aprovação, conteúdo e suporte).
+>>>>>>> bd1144e (atualiza tudo)

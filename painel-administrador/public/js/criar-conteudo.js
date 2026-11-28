@@ -51,6 +51,10 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     // Controle interno
+    const removerCapaCampo = document.getElementById('remover-capa');
+    const capaAtual = form.dataset.capaAtual || '';
+    const jaPublicado = form.dataset.jaPublicado === '1';
+    let capaAtualAtiva = !!capaAtual;
     let urlCapa = null;
     let acaoRemoverCapa = null;
     let enviando = false;
@@ -78,6 +82,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 3500);
 
     }
+
+
+    // A view chama mostrarToast(elemento, mensagem) depois que o servidor responde
+    window.mostrarToast = (_elemento, mensagem) => mostrarToast(mensagem);
 
 
     function abrirModal(modal) {
@@ -311,6 +319,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         arquivoCapa.value = '';
 
+        // Se havia uma capa já salva, avisa o servidor para removê-la
+        if (capaAtualAtiva) {
+            capaAtualAtiva = false;
+            removerCapaCampo.value = '1';
+        }
+
         capaVazio.hidden = false;
         capaArquivo.hidden = true;
 
@@ -417,6 +431,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         previaCapaTexto.textContent = '';
 
+
+        // Uma capa nova substitui a que já estava salva
+        capaAtualAtiva = false;
+        removerCapaCampo.value = '0';
 
         // Alterna os elementos
         capaVazio.hidden = true;
@@ -575,11 +593,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
         // Formato
+        let semFormato = false;
+
         if (!formatoValor.value) {
 
             mostrarToast(
                 'Selecione o formato do conteúdo.'
             );
+
+            semFormato = true;
 
             valido = false;
 
@@ -615,7 +637,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Capa: obrigatória somente na publicação
         if (
             acao === 'publicar' &&
-            !arquivoCapa.files.length
+            !arquivoCapa.files.length &&
+            !capaAtualAtiva
         ) {
 
             marcarErro(
@@ -639,7 +662,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 primeiroErro.focus();
 
-            } else {
+            } else if (!semFormato) {
 
                 mostrarToast(
                     'Confira os campos obrigatórios.'
@@ -690,7 +713,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
         // Publicação exige confirmação
-        if (acao === 'publicar') {
+        if (acao === 'publicar' && !jaPublicado) {
 
             abrirModal(modalPublicar);
 
@@ -699,7 +722,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
 
-        // Rascunho: envia diretamente
+        // Rascunho (ou edição de um conteúdo já publicado): envia diretamente
         form.requestSubmit();
 
     }
@@ -810,6 +833,30 @@ document.addEventListener('DOMContentLoaded', () => {
     // =====================================================
     // 14. INICIALIZAÇÃO
     // =====================================================
+
+    // Edição: mostra a capa que já está salva
+    if (capaAtual) {
+
+        const miniatura = document.getElementById('capa-miniatura');
+
+        miniatura.style.backgroundImage = `url("${capaAtual}")`;
+        miniatura.style.backgroundSize = 'cover';
+        miniatura.style.backgroundPosition = 'center';
+        miniatura.innerHTML = '';
+
+        document.getElementById('capa-nome').textContent = 'Capa atual';
+        document.getElementById('capa-tamanho').textContent = '';
+
+        previaCapa.style.backgroundImage = `url("${capaAtual}")`;
+        previaCapa.style.backgroundSize = 'cover';
+        previaCapa.style.backgroundPosition = 'center';
+        previaCapa.classList.add('tem-imagem');
+        previaCapaTexto.textContent = '';
+
+        capaVazio.hidden = true;
+        capaArquivo.hidden = false;
+
+    }
 
     atualizarContador(titulo);
 

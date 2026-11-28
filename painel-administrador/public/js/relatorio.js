@@ -12,7 +12,7 @@ function paginaRelatorio() {
     const graficos = config.graficos;
     const toast = document.getElementById('toast');
     const seletorPeriodo = document.getElementById('rel-p');
-    const cores = ['#9B1B2A', '#D6576A', '#EDA3AE', '#B8A3A8', '#F5D5DA'];
+    const cores = [corTema('#9B1B2A'), '#D6576A', '#EDA3AE', '#B8A3A8', '#F5D5DA'];
 
     let charts = [];   // os gráficos que estão na tela
 
@@ -74,7 +74,7 @@ function paginaRelatorio() {
                 item[1] = Math.round(item[1] * fator);
                 itens.push(item);
             }
-            resultado.push({ t: graficos[i].t, s: graficos[i].s, rosa: graficos[i].rosa, tipo: graficos[i].tipo, colunas: graficos[i].colunas, d: itens });
+            resultado.push({ t: graficos[i].t, s: graficos[i].s, rosa: graficos[i].rosa, tipo: graficos[i].tipo, cheio: graficos[i].cheio, unidade: graficos[i].unidade, colunas: graficos[i].colunas, d: itens });
         }
         return resultado;
     }
@@ -87,42 +87,45 @@ function paginaRelatorio() {
             const nomes = [];
             const publicados = [];
             for (let i = 0; i < grafico.d.length; i++) {
-                nomes.push(grafico.d[i][0]);
+                nomes.push(t(grafico.d[i][0]));
                 publicados.push(grafico.d[i][1]);
             }
 
             const r = echarts.init(caixa);
             r.setOption({
                 textStyle: { fontFamily: 'Nunito' },
-                color: ['#9B1B2A'],
+                color: [corTema('#9B1B2A')],
                 animationDuration: 800,
                 grid: { left: 8, right: 36, top: 8, bottom: 8, containLabel: true },
                 tooltip: {
                     trigger: 'axis',
                     axisPointer: { type: 'none' },
-                    backgroundColor: '#fff',
+                    backgroundColor: corTema('#fff'),
                     borderWidth: 0,
-                    textStyle: { color: '#2B1F22' },
+                    textStyle: { color: corTema('#2B1F22') },
                     extraCssText: 'box-shadow:0 4px 16px rgba(0,0,0,.1);border-radius:10px',
                     formatter: function (p) {
                         const item = grafico.d[p[0].dataIndex];
-                        let texto = '<b>' + item[0] + '</b><br>' + item[1]
-                                  + (item[1] === 1 ? ' conteúdo publicado' : ' conteúdos publicados');
+                        // A página pode trocar a unidade: unidade: ['acesso', 'acessos']
+                        const unidade = grafico.unidade
+                            ? t(item[1] === 1 ? grafico.unidade[0] : grafico.unidade[1])
+                            : t(item[1] === 1 ? 'conteúdo publicado' : 'conteúdos publicados');
+                        let texto = '<b>' + t(item[0]) + '</b><br>' + Number(item[1]).toLocaleString(localeAtual()) + ' ' + unidade;
                         // O alcance só aparece se a página enviar o 3º número de cada item
                         if (item[2] !== undefined) {
-                            texto += '<br>' + Number(item[2]).toLocaleString('pt-BR') + ' de alcance';
+                            texto += '<br>' + Number(item[2]).toLocaleString(localeAtual()) + ' ' + t('de alcance');
                         }
                         return texto;
                     }
                 },
-                xAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#F1EAEB' } }, axisLabel: { color: '#7E7075' } },
-                yAxis: { type: 'category', inverse: true, data: nomes, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: '#2B1F22' } },
+                xAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: corTema('#F1EAEB') } }, axisLabel: { color: corTema('#7E7075') } },
+                yAxis: { type: 'category', inverse: true, data: nomes, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: corTema('#2B1F22'), width: 170, overflow: 'break' } },
                 series: [{
                     type: 'bar',
                     data: publicados,
                     barWidth: 14,
                     itemStyle: { borderRadius: 7 },
-                    label: { show: true, position: 'right', color: '#7E7075' }
+                    label: { show: true, position: 'right', color: corTema('#7E7075') }
                 }]
             });
             return r;
@@ -130,7 +133,7 @@ function paginaRelatorio() {
 
         // Linha: uma linha para cada coluna depois da primeira (ex.: ['Período', 'Usuárias', 'Profissionais'])
         if (grafico.tipo === 'linha') {
-            const nomesSeries = (grafico.colunas || []).slice(1);
+            const nomesSeries = (grafico.colunas || []).slice(1).map(function (nome) { return t(nome); });
             const rotulos = [];
             for (let i = 0; i < grafico.d.length; i++) {
                 rotulos.push(grafico.d[i][0]);
@@ -148,19 +151,19 @@ function paginaRelatorio() {
             const l = echarts.init(caixa);
             l.setOption({
                 textStyle: { fontFamily: 'Nunito' },
-                color: ['#D6576A', '#9B1B2A'],
+                color: ['#D6576A', corTema('#9B1B2A')],
                 animationDuration: 800,
                 tooltip: {
                     trigger: 'axis',
-                    backgroundColor: '#fff',
+                    backgroundColor: corTema('#fff'),
                     borderWidth: 0,
-                    textStyle: { color: '#2B1F22' },
+                    textStyle: { color: corTema('#2B1F22') },
                     extraCssText: 'box-shadow:0 4px 16px rgba(0,0,0,.1);border-radius:10px'
                 },
-                legend: { right: 0, top: 0, icon: 'circle', itemWidth: 8, textStyle: { color: '#7E7075' } },
+                legend: { right: 0, top: 0, icon: 'circle', itemWidth: 8, textStyle: { color: corTema('#7E7075') } },
                 grid: { left: 36, right: 16, top: 36, bottom: 24 },
-                xAxis: { type: 'category', data: rotulos, boundaryGap: false, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#7E7075' } },
-                yAxis: { type: 'value', minInterval: 1, axisLabel: { color: '#7E7075' }, splitLine: { lineStyle: { color: '#F1EAEB' } } },
+                xAxis: { type: 'category', data: rotulos, boundaryGap: false, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: corTema('#7E7075') } },
+                yAxis: { type: 'value', minInterval: 1, axisLabel: { color: corTema('#7E7075') }, splitLine: { lineStyle: { color: corTema('#F1EAEB') } } },
                 series: series
             });
             return l;
@@ -169,7 +172,7 @@ function paginaRelatorio() {
         // Pizza
         const itens = [];
         for (let i = 0; i < grafico.d.length; i++) {
-            itens.push({ name: grafico.d[i][0], value: grafico.d[i][1] });
+            itens.push({ name: t(grafico.d[i][0]), value: grafico.d[i][1] });
         }
 
         const opcoes = {
@@ -179,18 +182,18 @@ function paginaRelatorio() {
             tooltip: {
                 trigger: 'item',
                 formatter: '{b}: <b>{c}</b> ({d}%)',
-                backgroundColor: '#fff',
+                backgroundColor: corTema('#fff'),
                 borderWidth: 0,
-                textStyle: { color: '#2B1F22' },
+                textStyle: { color: corTema('#2B1F22') },
                 extraCssText: 'box-shadow:0 4px 16px rgba(0,0,0,.1);border-radius:10px'
             },
-            legend: { bottom: 0, icon: 'circle', itemWidth: 8, textStyle: { color: '#7E7075' } },
+            legend: { bottom: 0, icon: 'circle', itemWidth: 8, textStyle: { color: corTema('#7E7075') } },
             series: [{
                 type: 'pie',
                 radius: grafico.rosa ? ['18%', '68%'] : ['50%', '72%'],
                 center: ['50%', '44%'],
                 roseType: grafico.rosa ? 'radius' : false,
-                itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 3 },
+                itemStyle: { borderRadius: 8, borderColor: corTema('#fff'), borderWidth: 3 },
                 label: { show: false },
                 emphasis: { scaleSize: 8 },
                 data: itens
@@ -200,12 +203,12 @@ function paginaRelatorio() {
         // Os gráficos "rosa" não mostram o total no meio
         if (!grafico.rosa) {
             opcoes.title = {
-                text: somar(grafico.d).toLocaleString('pt-BR'),
-                subtext: 'total',
+                text: somar(grafico.d).toLocaleString(localeAtual()),
+                subtext: t('total'),
                 left: 'center',
                 top: '36%',
-                textStyle: { fontSize: 24, fontWeight: 800, color: '#2B1F22' },
-                subtextStyle: { color: '#7E7075' }
+                textStyle: { fontSize: 24, fontWeight: 800, color: corTema('#2B1F22') },
+                subtextStyle: { color: corTema('#7E7075') }
             };
         }
 
@@ -231,14 +234,14 @@ function paginaRelatorio() {
         }
 
         // Os 3 cards de cima usam o primeiro gráfico
-        document.getElementById('k-total').textContent = somar(dados[0].d).toLocaleString('pt-BR');
+        document.getElementById('k-total').textContent = somar(dados[0].d).toLocaleString(localeAtual());
         document.getElementById('k-grupo').textContent = acharMaior(dados[0].d);
         document.getElementById('k-extra').textContent = extra;
 
         // Cria as caixas dos gráficos
         let html = '';
         for (let i = 0; i < dados.length; i++) {
-            html += '<div class="rel-card' + (dados[i].tipo === 'linha' ? ' rel-card--largo' : '') + '">'
+            html += '<div class="rel-card' + (dados[i].cheio ? ' rel-card--cheio' : (dados[i].tipo === 'linha' ? ' rel-card--largo' : '')) + '">'
                   +   '<h3>' + dados[i].t + '</h3>'
                   +   '<p>' + dados[i].s + '</p>'
                   +   '<div class="rel-grafico" id="rch' + i + '"></div>'
@@ -273,21 +276,21 @@ function paginaRelatorio() {
 
         doc.setFontSize(13);
         doc.setTextColor(43, 31, 34);
-        doc.text(config.titulo, 14, 27);
+        doc.text(t(config.titulo), 14, 27);
 
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(9);
         doc.setTextColor(126, 112, 117);
-        doc.text(periodo + ' · Gerado em ' + new Date().toLocaleString('pt-BR'), 14, 33);
+        doc.text(periodo + ' · ' + t('Gerado em') + ' ' + new Date().toLocaleString(localeAtual()), 14, 33);
 
         // Tabela com os 3 números
         doc.autoTable({
             startY: 38,
-            head: [['Indicador', 'Valor']],
+            head: [[t('Indicador'), t('Valor')]],
             body: [
-                [config.rotulos[0], document.getElementById('k-total').textContent],
-                [config.rotulos[1], document.getElementById('k-grupo').textContent],
-                [config.rotulos[2], document.getElementById('k-extra').textContent]
+                [t(config.rotulos[0]), document.getElementById('k-total').textContent],
+                [t(config.rotulos[1]), document.getElementById('k-grupo').textContent],
+                [t(config.rotulos[2]), document.getElementById('k-extra').textContent]
             ],
             styles: { font: 'helvetica', fontSize: 9, cellPadding: 3, textColor: [43, 31, 34] },
             headStyles: { fillColor: [155, 27, 42], textColor: 255 },
@@ -310,9 +313,9 @@ function paginaRelatorio() {
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(12);
             doc.setTextColor(155, 27, 42);
-            doc.text(graficos[i].t, 14, y);
+            doc.text(t(graficos[i].t), 14, y);
 
-            const imagem = charts[i].getDataURL({ pixelRatio: 2, backgroundColor: '#fff' });
+            const imagem = charts[i].getDataURL({ pixelRatio: 2, backgroundColor: corTema('#fff') });
             doc.addImage(imagem, 'PNG', 14, y + 3, largura, altura);
             y = y + altura + 14;
         }
@@ -358,15 +361,15 @@ function paginaRelatorio() {
         const linhas = [];
 
         // Cabeçalho
-        linhas.push(linhaPlanilha([config.titulo]));
-        linhas.push(linhaPlanilha([periodo + ' · Gerado em ' + new Date().toLocaleString('pt-BR')]));
+        linhas.push(linhaPlanilha([t(config.titulo)]));
+        linhas.push(linhaPlanilha([periodo + ' · ' + t('Gerado em') + ' ' + new Date().toLocaleString(localeAtual())]));
         linhas.push('');
 
         // Os 3 números de cima
-        linhas.push(linhaPlanilha(['Indicador', 'Valor']));
-        linhas.push(linhaPlanilha([config.rotulos[0], document.getElementById('k-total').textContent]));
-        linhas.push(linhaPlanilha([config.rotulos[1], document.getElementById('k-grupo').textContent]));
-        linhas.push(linhaPlanilha([config.rotulos[2], document.getElementById('k-extra').textContent]));
+        linhas.push(linhaPlanilha([t('Indicador'), t('Valor')]));
+        linhas.push(linhaPlanilha([t(config.rotulos[0]), document.getElementById('k-total').textContent]));
+        linhas.push(linhaPlanilha([t(config.rotulos[1]), document.getElementById('k-grupo').textContent]));
+        linhas.push(linhaPlanilha([t(config.rotulos[2]), document.getElementById('k-extra').textContent]));
 
         // Uma tabela para cada gráfico
         for (let i = 0; i < dados.length; i++) {
@@ -384,10 +387,10 @@ function paginaRelatorio() {
             }
 
             linhas.push('');
-            linhas.push(linhaPlanilha([dados[i].t]));
-            linhas.push(linhaPlanilha(colunas));
+            linhas.push(linhaPlanilha([t(dados[i].t)]));
+            linhas.push(linhaPlanilha(colunas.map(function (coluna) { return t(coluna); })));
             for (let j = 0; j < itens.length; j++) {
-                linhas.push(linhaPlanilha(itens[j]));
+                linhas.push(linhaPlanilha([t(itens[j][0])].concat(itens[j].slice(1))));
             }
         }
 

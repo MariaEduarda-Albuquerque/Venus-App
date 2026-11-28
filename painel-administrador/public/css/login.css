@@ -200,6 +200,26 @@ a {
     margin-top: 0.25rem;
 }
 
+.erro-login ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sucesso-login {
+    background-color: #eaf6f0;
+    border: 1px solid #bfe3d0;
+    border-left: 0.25rem solid #2E8B63;
+    border-radius: 0.75rem;
+    padding: 0.75rem 0.95rem;
+}
+
+.sucesso-login p {
+    color: #1f6a49;
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
 
 /* ---------- CAMPOS ---------- */
 
@@ -441,4 +461,3 @@ input[type="checkbox"] {
 *:not(html):not(body)::-webkit-scrollbar {
     display: none;              /* Chrome, Safari, Edge */
 }
-

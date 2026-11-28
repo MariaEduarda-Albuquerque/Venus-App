@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Destaque extends Model
 {
@@ -11,84 +10,71 @@ class Destaque extends Model
 
     protected $primaryKey = 'codDestaque';
 
-    // Valor do banco => texto bonito
-    const PUBLICOS = [
-        'adolescentes_e_jovens' => 'Adolescentes e jovens',
-        'mulheres_adultas'      => 'Mulheres adultas',
-        'gestantes'             => 'Gestantes',
-        'todas_as_usuarias'     => 'Todas as usuárias',
-    ];
-
-    const FAIXAS = [
-        '14_25'           => '14 a 25 anos',
-        '26_40'           => '26 a 40 anos',
-        '41_60'           => '41 a 60 anos',
-        'todas_as_idades' => 'Todas as idades',
-    ];
-
-    const CATEGORIAS = [
-        'ists'               => 'ISTs (Infecções Sexualmente Transmissíveis)',
-        'saude_mental'       => 'Saúde mental',
-        'saude_reprodutiva'  => 'Saúde reprodutiva',
-        'prevencao_e_exames' => 'Prevenção e exames',
-    ];
+    const CREATED_AT = 'dataCriacao';
+    const UPDATED_AT = 'dataAtualizacao';
 
     protected $fillable = [
-        'admin_id',
+        'codAdmin',
         'tituloDestaque',
         'objetivoDestaque',
-        'publicoalvoDestaque',
-        'faixaetariaDestaque',
-        'categoriaDestaque',
-        'duracaoDestaque',
+        'publicoAlvoDestaque',
+        'faixaEtariaDestaque',
+        'codTipoCategoria',
+        'duracaoDias',
+        'dataInicioDestaque',
+        'dataFimDestaque',
+        'mensagemPrincipalDestaque',
+        'textoDestaque',
+        'chamadaAcaoDestaque',
+        'fontesDestaque',
         'tagsDestaque',
-        'mensagemprincipalDestaque',
-        'apresentacaoDestaque',
-        'ctaDestaque',
-        'fontesreferenciaDestaque',
-        'fotoprincipalDestaque',
-        'materiaiscomplementaresDestaque',
+        'pecaPrincipalDestaque',
         'statusDestaque',
-        'datainicioDestaque',
-        'dataterminoDestaque',
+        'dataPublicacao',
     ];
 
-    protected $casts = [
-        'tagsDestaque'                    => 'array',
-        'materiaiscomplementaresDestaque' => 'array',
-        'datainicioDestaque'              => 'date',
-        'dataterminoDestaque'             => 'date',
-    ];
-
-    public function admin(): BelongsTo
+    protected function casts(): array
     {
-        return $this->belongsTo(Admin::class, 'admin_id');
+        return [
+            'dataInicioDestaque' => 'date',
+            'dataFimDestaque' => 'date',
+            'dataPublicacao' => 'datetime',
+            'dataCriacao' => 'datetime',
+            'dataAtualizacao' => 'datetime',
+        ];
     }
 
-    // $d->categoria_texto  ->  "ISTs (Infecções Sexualmente Transmissíveis)"
-    public function getCategoriaTextoAttribute(): string
+    public function categoria()
     {
-        return self::CATEGORIAS[$this->categoriaDestaque] ?? $this->categoriaDestaque;
+        return $this->belongsTo(CategoriaConteudo::class, 'codTipoCategoria', 'codTipoCategoria');
     }
 
-    // $d->publico_texto  ->  "Adolescentes e jovens (14 a 25 anos)"
-    public function getPublicoTextoAttribute(): string
+    public function admin()
     {
-        $publico = self::PUBLICOS[$this->publicoalvoDestaque] ?? $this->publicoalvoDestaque;
-        $faixa   = self::FAIXAS[$this->faixaetariaDestaque] ?? $this->faixaetariaDestaque;
-
-        return "$publico ($faixa)";
+        return $this->belongsTo(User::class, 'codAdmin', 'codAdmin');
     }
 
-    // $d->periodo_texto  ->  "27/10/2026 a 26/11/2026"
-    public function getPeriodoTextoAttribute(): string
+    public function materiais()
     {
-        return $this->datainicioDestaque->format('d/m/Y') . ' a ' . $this->dataterminoDestaque->format('d/m/Y');
+        return $this->hasMany(MaterialDestaque::class, 'codDestaque', 'codDestaque');
     }
 
-    // $d->status_texto  ->  "Ativa" ou "Terminada"
-    public function getStatusTextoAttribute(): string
+    // As tags ficam no banco como JSON; aqui vira lista
+    public function tags(): array
     {
-        return ucfirst($this->statusDestaque);
+        $lista = json_decode((string) $this->tagsDestaque, true);
+
+        return is_array($lista) ? $lista : [];
+    }
+
+    // Passou da data final? Então a ação está encerrada.
+    public function encerrado(): bool
+    {
+        return $this->dataFimDestaque !== null && now()->startOfDay()->gt($this->dataFimDestaque);
+    }
+
+    public function urlPeca(): ?string
+    {
+        return $this->pecaPrincipalDestaque ? route('arquivos.mostrar', ['caminho' => $this->pecaPrincipalDestaque]) : null;
     }
 }

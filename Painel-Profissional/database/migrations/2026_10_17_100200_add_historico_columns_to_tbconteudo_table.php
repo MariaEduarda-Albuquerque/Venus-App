@@ -11,12 +11,33 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('tbconteudo', function (Blueprint $table) {
+<<<<<<< HEAD
             $table->text('motivoRecusaConteudo')->nullable();
             $table->timestamp('dataPublicacao')->nullable();
             $table->unsignedInteger('visualizacoesConteudo')->default(0);
             $table->unsignedInteger('curtidasConteudo')->default(0);
             $table->unsignedInteger('inscritasConteudo')->default(0); // só para campanhas
             $table->timestamp('arquivadoEm')->nullable();
+=======
+            if (!Schema::hasColumn('tbconteudo', 'motivoRecusaConteudo')) {
+                $table->text('motivoRecusaConteudo')->nullable();
+            }
+            if (!Schema::hasColumn('tbconteudo', 'dataPublicacao')) {
+                $table->timestamp('dataPublicacao')->nullable();
+            }
+            if (!Schema::hasColumn('tbconteudo', 'visualizacoesConteudo')) {
+                $table->unsignedInteger('visualizacoesConteudo')->default(0);
+            }
+            if (!Schema::hasColumn('tbconteudo', 'curtidasConteudo')) {
+                $table->unsignedInteger('curtidasConteudo')->default(0);
+            }
+            if (!Schema::hasColumn('tbconteudo', 'inscritasConteudo')) {
+                $table->unsignedInteger('inscritasConteudo')->default(0);
+            } // só para campanhas
+            if (!Schema::hasColumn('tbconteudo', 'arquivadoEm')) {
+                $table->timestamp('arquivadoEm')->nullable();
+            }
+>>>>>>> bd1144e (atualiza tudo)
         });
     }
 

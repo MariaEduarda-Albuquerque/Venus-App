@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class TipoCategoria extends Model
 {
-    protected $table = 'codtipocategoria';
+    protected $table = 'tbtipocategoria';
 
-    protected $primaryKey = 'codTipoCategoria';
+    protected $primaryKey = 'codtipocategoria';
 
     public $timestamps = false;
 

@@ -17,6 +17,9 @@ var documentoVisto = [true, false, false];
 // Vira true quando clicam em "Abrir consulta pública"
 var consultaAberta = false;
 
+// Vira true quando clicam em "Não possui conselho" (profissional sem conselho de classe)
+var semConsulta = false;
+
 // Zoom do documento (1 = 100%) e giro em graus
 var zoom = 1;
 var giro = 0;
@@ -132,7 +135,9 @@ function atualizarTela() {
 
     // --- Texto de ajuda da consulta pública ---
     var dicaConsulta = document.getElementById('dc-consulta-dica');
-    if (consultaAberta == true) {
+    if (semConsulta == true) {
+        dicaConsulta.textContent = '✓ Seguindo sem consulta ao conselho. Marque o checklist.';
+    } else if (consultaAberta == true) {
         dicaConsulta.textContent = '✓ Consulta aberta. Volte aqui e marque o checklist.';
     } else {
         dicaConsulta.textContent = 'Confirme nome, número e situação no site oficial.';
@@ -209,6 +214,16 @@ function abrirConsulta() {
     atualizarTela();
 }
 
+// Profissional sem conselho de classe: não há o que consultar, então
+// conta a etapa 2 como cumprida e segue para o checklist
+function seguirSemConsulta() {
+    consultaAberta = true;
+    semConsulta = true;
+
+    document.getElementById('dc-sem-conselho').disabled = true;
+    atualizarTela();
+}
+
 // Copia o número do conselho
 function copiarNumero() {
     var numero = document.getElementById('dc-numero').textContent;
@@ -257,6 +272,12 @@ function abrirModalDecisao(tipo) {
     document.getElementById('dc-motivos-reenvio').hidden = true;
     document.getElementById('dc-motivos-reprovar').hidden = true;
     document.getElementById('dc-motivo-bloco').hidden = true;
+    document.getElementById('dc-docs-bloco').hidden = true;
+    document.getElementById('dc-docs-erro').style.display = 'none';
+    var caixasDocs = document.querySelectorAll('.dc-pedir-doc');
+    for (var c = 0; c < caixasDocs.length; c++) {
+        caixasDocs[c].checked = false;
+    }
     document.getElementById('dc-motivo').value = '';
     document.getElementById('dc-motivo-caixa').classList.remove('is-erro');
 
@@ -276,7 +297,8 @@ function abrirModalDecisao(tipo) {
     if (tipo == 'reenvio') {
         document.getElementById('dc-icone-reenvio').hidden = false;
         document.getElementById('dc-modal-titulo').textContent = 'Solicitar reenvio';
-        document.getElementById('dc-modal-texto').textContent = 'O motivo é enviado por e-mail para ' + nome + '.';
+        document.getElementById('dc-modal-texto').textContent = 'O motivo e o link para reenviar são enviados por e-mail para ' + nome + '.';
+        document.getElementById('dc-docs-bloco').hidden = false;
         document.getElementById('dc-motivo-bloco').hidden = false;
         document.getElementById('dc-motivos-reenvio').hidden = false;
         botao.textContent = 'Enviar solicitação';
@@ -346,37 +368,38 @@ function confirmarDecisao() {
         }
     }
 
-    // TODO (back-end): salvar a decisão (e o motivo) e abrir o próximo cadastro da fila
-
-    // Escolhe a mensagem do aviso
-    var mensagem = '';
-    if (decisaoAtual == 'aprovar') {
-        mensagem = 'Cadastro aprovado.';
-    }
+    // No reenvio, precisa escolher pelo menos um documento
+    var escolhidos = [];
     if (decisaoAtual == 'reenvio') {
-        mensagem = 'Reenvio solicitado.';
+        var caixas = document.querySelectorAll('.dc-pedir-doc');
+        for (var k = 0; k < caixas.length; k++) {
+            if (caixas[k].checked) {
+                escolhidos.push(caixas[k].value);
+            }
+        }
+
+        if (escolhidos.length == 0) {
+            document.getElementById('dc-docs-erro').style.display = 'block';
+            return;
+        }
     }
-    if (decisaoAtual == 'reprovar') {
-        mensagem = 'Cadastro reprovado.';
+
+    // Cria um campo escondido para cada documento escolhido
+    var areaDocs = document.getElementById('dc-form-documentos');
+    areaDocs.innerHTML = '';
+    for (var j = 0; j < escolhidos.length; j++) {
+        var campo = document.createElement('input');
+        campo.type = 'hidden';
+        campo.name = 'documentos[]';
+        campo.value = escolhidos[j];
+        areaDocs.appendChild(campo);
     }
 
-    fecharModalDecisao();
-    mostrarAviso(mensagem);
-
-    // Depois de 0,9 segundo volta para a lista
-    setTimeout(irParaLista, 900);
-}
-
-
-const btn = document.getElementById('btnNaoNecessita');
-
-btn.addEventListener('click', () => {
-  const ativo = btn.getAttribute('aria-pressed') === 'true';
-  btn.setAttribute('aria-pressed', String(!ativo));
-});
-
-function irParaLista() {
-    window.location.href = document.getElementById('dc-confirmar').dataset.destino;
+    // Passa a decisão e o motivo para o formulário escondido e envia para o servidor.
+    // O controller grava no banco e volta para a lista com o aviso.
+    document.getElementById('dc-form-decisao').value = decisaoAtual;
+    document.getElementById('dc-form-motivo').value = document.getElementById('dc-motivo').value.trim();
+    document.getElementById('dc-form').submit();
 }
 
 

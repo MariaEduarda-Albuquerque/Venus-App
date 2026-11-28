@@ -29,7 +29,7 @@
     padding-bottom: 2.5rem;
 
     font-family: 'Nunito', system-ui, sans-serif;
-    font-size: .875rem;
+    font-size: calc(.875rem + 1px);
     line-height: 1.4;
     color: var(--ink);
 }
@@ -59,7 +59,7 @@
 }
 
 .lst-page :focus-visible {
-    /* outline: 2px solid var(--wine); */
+    outline: 2px solid var(--wine);
     outline-offset: 2px;
 }
 
@@ -88,7 +88,7 @@
   border: 1px solid #ddd;
   color: inherit;
   text-decoration: none;
-  font-size: 14px;
+  font-size: calc(14px + 1px);
 }
 
 a.lst-pag-item:hover { 
@@ -111,14 +111,14 @@ a.lst-pag-item:hover {
 /* Monitores grandes: mais espaço e texto um pouco maior */
 @media (min-width: 100rem) {
     .lst-page {
-        font-size: .9375rem;
+        font-size: calc(.9375rem + 1px);
         max-width: 100rem;
     }
 }
 
 @media (min-width: 140rem) {
     .lst-page {
-        font-size: 1rem;
+        font-size: calc(1rem + 1px);
         max-width: 112rem;
     }
 }
@@ -149,7 +149,7 @@ a.lst-pag-item:hover {
 }
 
 .lst-topo h1 {
-    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+    font-size: calc(clamp(1.375rem, 1.1rem + 1vw, 1.75rem) + 1px);
     font-weight: 800;
     letter-spacing: -.4px;
 }
@@ -428,7 +428,7 @@ a.lst-pag-item:hover {
 .lst-tabela td a{
     vertical-align: middle;
     text-decoration: none;
-    color:#2B1F22;
+    color:#ffffff;
 }
 
 .lst-tabela tbody tr[data-id] {
@@ -624,8 +624,8 @@ a.lst-pag-item:hover {
 }
 
 .lst-escrever:focus-within {
-     border-color: var(--wine); 
-    box-shadow: 0 0 0 3px var(--rose); 
+    /* border-color: var(--wine); */
+    box-shadow: 0 0 0 3px var(--rose);
     background: #fff;
 }
 
@@ -786,7 +786,7 @@ a.lst-pag-item:hover {
 
 .lst-doc-titulo {
     color: var(--wine);
-    font-size: clamp(1.25rem, 1rem + 1vw, 1.5rem);
+    font-size: calc(clamp(1.25rem, 1rem + 1vw, 1.5rem) + 1px);
     font-weight: 800;
     overflow-wrap: anywhere;
 }
@@ -1422,7 +1422,7 @@ a.lst-pag-item:hover {
     border-radius: 1.5rem;
     background: rgba(255, 255, 255, .18);
     backdrop-filter: blur(6px);
-    font-size: 2.125rem;
+    font-size: calc(2.125rem + 1px);
     font-weight: 800;
 }
 
@@ -1432,7 +1432,7 @@ a.lst-pag-item:hover {
 }
 
 .lst-hero h1 {
-    font-size: 1.75rem;
+    font-size: calc(1.75rem + 1px);
     overflow-wrap: anywhere;
 }
 
@@ -1503,7 +1503,7 @@ a.lst-pag-item:hover {
     border-radius: 1rem;
     background: #fff;
     box-shadow: 0 14px 40px rgba(60, 20, 30, .2);
-    font-size: .6875rem;
+    font-size: calc(.6875rem + 1px);
     transform: scale(calc(var(--zoom) * var(--ajuste))) rotate(var(--giro));
     transition: transform .25s;
 }
@@ -1894,11 +1894,11 @@ a.lst-pag-item:hover {
     .lst-hero-avatar {
         width: 4.25rem;
         height: 4.25rem;
-        font-size: 1.625rem;
+        font-size: calc(1.625rem + 1px);
     }
 
     .lst-hero h1 {
-        font-size: 1.375rem;
+        font-size: calc(1.375rem + 1px);
     }
 
     .lst-decisao--solta {
@@ -2239,7 +2239,7 @@ a.lst-pag-item:hover {
     border: 1.5px solid var(--line, #e2e8f0);
     border-radius: 0.8em;
     color: var(--text-main, #1e293b);
-    font-size: 0.95rem;
+    font-size: calc(0.95rem + 1px);
     font-weight: 600;
     cursor: pointer;
     outline: none;
@@ -2284,7 +2284,7 @@ a.lst-pag-item:hover {
     border-radius: 0.6em;
     background: transparent;
     color: var(--text-main, #1e293b);
-    font-size: 0.95rem;
+    font-size: calc(0.95rem + 1px);
     font-weight: 500;
     cursor: pointer;
 }
@@ -2319,7 +2319,7 @@ a.lst-pag-item:hover {
 
 #ct-checklist {
     padding: .875rem;
-    font-size: .8125rem;
+    font-size: calc(.8125rem + 1px);
 }
 
 #ct-checklist .lst-checklist-topo {
@@ -2334,17 +2334,17 @@ a.lst-pag-item:hover {
 }
 
 #ct-checklist .lst-anel b {
-    font-size: .8125rem;
+    font-size: calc(.8125rem + 1px);
 }
 
 /* Título e texto de apoio */
 #ct-checklist .lst-card-titulo {
     margin-bottom: .0625rem;
-    font-size: 1rem;
+    font-size: calc(1rem + 1px);
 }
 
 #ct-checklist .lst-mute {
-    font-size: .75rem;
+    font-size: calc(.75rem + 1px);
 }
 
 /* Itens mais compactos */
@@ -2356,11 +2356,11 @@ a.lst-pag-item:hover {
 }
 
 #ct-checklist .lst-item-check b {
-    font-size: .8125rem;
+    font-size: calc(.8125rem + 1px);
 }
 
 #ct-checklist .lst-item-check small {
-    font-size: .7188rem;
+    font-size: calc(.7188rem + 1px);
     line-height: 1.3;
 }
 
@@ -2483,7 +2483,7 @@ a.lst-pag-item:hover {
     align-items: center;
     margin-top: 30%;
     color: var(--danger);
-    font-size: 15px;
+    font-size: calc(15px + 1px);
     font-weight: 700;
 }
 
@@ -2496,7 +2496,7 @@ a.lst-pag-item:hover {
 
 .linha-confirma__texto {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px + 1px);
   color: #777;
 }
 
@@ -2507,7 +2507,7 @@ a.lst-pag-item:hover {
   flex-shrink: 0;
   padding: 6px 12px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: calc(13px + 1px);
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -2552,4 +2552,618 @@ a.lst-pag-item:hover {
   .linha-confirma {
     flex-wrap: wrap;
   }
+}
+
+/* ---------- Escolha dos documentos para reenviar (modal de reenvio) ---------- */
+.lst-docs {
+    margin: 0 0 14px;
+    text-align: left;
+}
+
+.lst-docs-titulo {
+    margin: 0 0 8px;
+    font-size: calc(13px + 1px);
+    font-weight: 600;
+}
+
+.lst-doc-opcao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: calc(14px + 1px);
+    cursor: pointer;
+}
+
+.lst-doc-opcao input {
+    width: 16px;
+    height: 16px;
+    accent-color: #9e182b;
+}
+
+#dc-docs-erro,
+#ap-docs-erro {
+    display: none;
+}
+
+/* =========================================================
+   MENSAGENS DENUNCIADAS - cartão de cada mensagem
+   (o adm.js desenha os cartões dentro de #m-lista)
+   ========================================================= */
+#m-lista {
+    gap: .75rem;
+}
+
+#m-lista > .lst-msg {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: .875rem;
+    padding: 1.125rem;
+    border: 1px solid var(--line);
+    border-radius: .875rem;
+    transition: .2s;
+}
+
+#m-lista > .lst-msg:hover {
+    border-color: var(--rose2);
+    box-shadow: var(--sombra);
+}
+
+#m-lista > .lst-msg > div:nth-child(2) {
+    min-width: 0;
+}
+
+#m-lista > .lst-msg .lst-citacao {
+    margin: .5rem 0 .625rem;
+}
+
+#m-lista > .lst-msg .lst-msg-botoes {
+    margin-top: 0;
+    flex-wrap: nowrap;
+    gap: .5rem;
+}
+
+/* Etiqueta do motivo */
+.lst-msg-motivo {
+    display: inline-block;
+    padding: .125rem .625rem;
+    border-radius: 99px;
+    background: var(--rose);
+    color: var(--wine);
+    font-size: .857em;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* O que a usuária escreveu ao denunciar */
+.lst-msg-descricao {
+    margin-top: .5rem;
+    overflow-wrap: anywhere;
+}
+
+/* Aviso quando não há mensagens na aba */
+#m-lista > .lst-vazio {
+    display: block;
+    align-self: stretch;
+}
+
+.msg-busca {
+    margin-left: auto;
+}
+
+@media (max-width: 43.75rem) {
+    #m-lista > .lst-msg {
+        grid-template-columns: 2.75rem minmax(0, 1fr);
+    }
+
+    #m-lista > .lst-msg .lst-msg-botoes {
+        grid-column: 1 / -1;
+        flex-wrap: wrap;
+    }
+
+    .msg-busca {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+
+/* =========================================================
+   Todos os conteúdos (cards, só visualização)
+   ========================================================= */
+
+/* ---------- Topo: título + botão ---------- */
+.lst-pub-topo {
+    align-items: center;
+    margin-bottom: 1.25rem;
+}
+
+/* ---------- Filtros: pílulas + categoria + pesquisa (tudo na mesma linha) ---------- */
+.lst-pub-barra {
+    flex-wrap: nowrap;
+    gap: .625rem;
+    margin-bottom: 1rem;
+}
+
+/* Neutraliza o visual de "select" que o .lst-abas recebe em outras telas */
+.lst-pub-barra .lst-abas,
+.lst-pub-barra .lst-abas:hover,
+.lst-pub-barra .lst-abas:focus-visible {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: .5rem;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: inherit;
+    cursor: default;
+}
+
+.lst-pub-barra .lst-aba {
+    padding: .3125rem .875rem;
+    border: 1px solid #EADFE2;
+    border-radius: 99px;
+    background: #fff;
+    color: #5E5256;
+    font-size: .929em;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: .15s;
+}
+
+.lst-pub-barra .lst-aba:hover {
+    background: #FDF6F7;
+    border-color: var(--rose2);
+}
+
+.lst-pub-barra .lst-aba.is-active {
+    background: #F6CBD5;
+    border-color: #F6CBD5;
+    color: var(--wine);
+    font-weight: 700;
+}
+
+.lst-select {
+    flex: 0 1 16rem;
+    height: 2.5rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0 .75rem;
+    border: 1px solid #EFE5E7;
+    border-radius: .625rem;
+    background-color: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: .929em;
+    cursor: pointer;
+}
+
+.lst-select:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
+}
+
+.lst-pub-barra .lst-busca {
+    flex: 0 1 13rem;
+    min-width: 0;
+    height: 2.5rem;
+    padding: 0 .75rem;
+    border-radius: .625rem;
+    background: #F5F0F1;
+}
+
+.lst-pub-barra .lst-busca input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    font-size: .929em;
+}
+
+/* ---------- Grade de cards ---------- */
+.lst-pub-grade {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.125rem;
+}
+
+@media (max-width: 75rem) {
+    .lst-pub-grade {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 43.75rem) {
+    .lst-pub-grade {
+        grid-template-columns: 1fr;
+    }
+}
+
+.lst-pub-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0 .375rem;
+    overflow: hidden;
+    text-align: left;
+    background: #fff;
+    border: 1px solid #EFE6E8;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(60, 20, 30, .03);
+    transition: .15s;
+}
+
+.lst-pub-card:hover {
+    border-color: var(--rose2);
+    box-shadow: var(--sombra);
+    transform: translateY(-2px);
+}
+
+.lst-pub-capa {
+    display: grid;
+    place-items: center;
+    height: 7.5rem;
+    padding: .875rem;
+    text-align: center;
+    background: linear-gradient(180deg, #F0A5B9, #FDE4E9) center / cover no-repeat;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.4em;
+    font-weight: 400;
+    line-height: 1.15;
+    color: #3B1520;
+}
+
+.lst-pub-capa span {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.lst-pub-corpo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .375rem;
+    padding: .75rem .5rem .875rem;
+}
+
+.lst-pub-categoria {
+    align-self: flex-start;
+    padding: .125rem .5rem;
+    border-radius: .3125rem;
+    background: #F9C9D3;
+    color: #5A1020;
+    font-size: .75em;
+    font-weight: 800;
+}
+
+.lst-pub-corpo h4 {
+    margin: 0;
+    font-size: .964em;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.lst-pub-corpo p {
+    margin: 0;
+    color: #8A7D82;
+    font-size: .857em;
+    line-height: 1.4;
+}
+
+.lst-pub-autor {
+    color: #A89BA0;
+    font-size: .821em;
+    font-weight: 600;
+}
+
+.lst-pub-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-top: auto;
+    padding-top: .5rem;
+}
+
+.lst-pub-rodape .lst-status {
+    font-size: .8em;
+}
+
+.lst-pub-rodape small {
+    color: #8A7D82;
+    font-size: .786em;
+    font-weight: 600;
+    text-align: right;
+}
+
+.lst-pub-vazio {
+    padding: 3.75rem 0 !important;
+}
+
+/* ---------- Painel de detalhes ---------- */
+.lst-pub-detalhe-capa {
+    height: 9rem;
+    margin-bottom: 1rem;
+    border-radius: .75rem;
+    background: var(--rose) center / cover no-repeat;
+}
+
+.lst-pub-texto {
+    margin-top: 1rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+}
+
+.lst-pub-sub {
+    margin: 1.25rem 0 0;
+    font-size: 1em;
+    font-weight: 800;
+}
+
+.lst-pub-sub + .lst-pub-texto {
+    margin-top: .375rem;
+    color: var(--mute);
+    font-size: .929em;
+}
+
+/* ---------- Telas menores: os filtros podem quebrar de linha ---------- */
+@media (max-width: 62rem) {
+    .lst-pub-barra {
+        flex-wrap: wrap;
+    }
+
+    .lst-pub-barra .lst-abas {
+        flex: 1 1 100%;
+    }
+
+    .lst-select,
+    .lst-pub-barra .lst-busca {
+        flex: 1 1 12rem;
+    }
+}
+
+/* ---------- Aviso (toast) de ação concluída ---------- */
+.lst-toast {
+    position: fixed;
+    right: 1.4em;
+    bottom: 1.4em;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    gap: .6em;
+    max-width: calc(100vw - 2em);
+    padding: .75em 1.1em;
+    border-radius: .75em;
+    background: var(--ink, #2a1c20);
+    color: #fff;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(5em);
+    pointer-events: none;
+    transition: .3s;
+}
+
+.lst-toast.is-show {
+    opacity: 1;
+    transform: none;
+}
+
+@media (max-width: 520px) {
+    .lst-toast {
+        right: 1em;
+        left: 1em;
+        bottom: 1em;
+    }
+}
+
+/* ---------- Fontes no card de conteúdo ---------- */
+.lst-pub-fontes {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: .35em;
+    color: var(--mute, #7E7075);
+    font-size: .82em;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.lst-pub-fontes b {
+    color: inherit;
+    font-weight: 700;
+}
+
+/* Contas (usuárias e profissionais): busca e filtro juntos no canto direito da barra.
+   Sem isso, as duas margens automáticas (título e filtro) deixavam a busca no meio. */
+.lst-barra--contas .lst-filtro--fim {
+    margin-left: 0;
+}
+
+
+/* =========================================================
+   Aprovação de conteúdos: revisão completa (modal largo)
+   ========================================================= */
+.lst-rev-sub {
+    display: block;
+    font-size: .857em;
+}
+
+.lst-modal-caixa.lst-rev {
+    width: min(70rem, 100%);
+    padding: 0;
+    background: #FFF5F7;
+}
+
+.lst-rev-topo {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+}
+
+.lst-rev-autor {
+    flex: 1;
+    min-width: 0;
+}
+
+.lst-rev-autor b {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.lst-rev-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.5rem;
+}
+
+.lst-rev-principal,
+.lst-rev-lateral {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.lst-rev-capa {
+    height: 14rem;
+    border-radius: .875rem;
+    background: var(--rose2) center / cover no-repeat;
+}
+
+.lst-rev-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+}
+
+.lst-rev-chip {
+    padding: .1875rem .625rem;
+    border-radius: 99px;
+    background: var(--rose);
+    color: var(--wine);
+    font-size: .857em;
+    font-weight: 800;
+}
+
+.lst-rev-titulo {
+    color: var(--wine);
+    font-size: 1.5em;
+    font-weight: 800;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.lst-rev-bloco {
+    padding: .875rem 1rem;
+    border-radius: .75rem;
+    background: #fff;
+    box-shadow: var(--sombra);
+    overflow-wrap: anywhere;
+}
+
+.lst-rev-rotulo {
+    margin: 0 0 .375rem;
+    color: var(--wine);
+    font-size: .857em;
+    font-weight: 800;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+
+.lst-rev-texto {
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+.lst-rev-aviso {
+    padding: .875rem 1rem;
+    border-left: 4px solid var(--danger);
+    border-radius: .75rem;
+    background: var(--rose2);
+    overflow-wrap: anywhere;
+}
+
+.lst-rev-card {
+    padding: .875rem 1rem;
+}
+
+.lst-rev-dados {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .375rem .875rem;
+    margin: 0;
+}
+
+.lst-rev-dados dt {
+    color: var(--mute);
+    font-weight: 700;
+}
+
+.lst-rev-dados dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.lst-rev-dados dd.lst-mute {
+    grid-column: 1 / -1;
+}
+
+.lst-rev-rodape {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: .625rem;
+    padding: .875rem 1.5rem;
+    border-top: 1px solid var(--line);
+    background: #fff;
+}
+
+@media (max-width: 52rem) {
+    .lst-rev-grade {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 1rem;
+    }
+
+    .lst-rev-topo,
+    .lst-rev-rodape {
+        padding-inline: 1rem;
+    }
+
+    .lst-rev-capa {
+        height: 10rem;
+    }
+}
+
+/* Feedbacks: estrelas dadas pela usuária */
+.lst-estrelas {
+    color: #E0A100;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+.lst-estrelas-vazias {
+    color: var(--line);
+}
+
+#fb-estrelas .lst-estrelas {
+    font-size: 20px;
 }

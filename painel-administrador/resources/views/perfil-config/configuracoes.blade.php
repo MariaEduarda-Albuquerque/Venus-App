@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('titulo', 'Configurações - Painel Administrativo - Vênus')
@@ -54,7 +55,11 @@
 
         {{-- Conteúdo --}}
         {{-- TODO (back-end): colocar method, action e @csrf --}}
-        <form id="cfg-form" class="cfg-conteudo">
+        <form id="cfg-form" class="cfg-conteudo"
+              action="{{ route('configuracoes.atualizar') }}"
+              method="POST">
+
+            @csrf
 
             {{-- CONTA --}}
             <section class="cfg-card cfg-painel is-active" id="aba-conta">
@@ -83,8 +88,7 @@
                         <div class="cfg-mute">Recomendamos trocar a cada 90 dias.</div>
                     </div>
                     {{-- TODO: ligar ao envio do link de redefinição de senha --}}
-                    <a href="{{ route('perfil.senha') }}" type="button" class="cfg-btn cfg-btn--neutro cfg-btn--pequeno"
-                          >
+                    <a href="{{ route('perfil.senha') }}" type="button" class="cfg-btn cfg-btn--neutro cfg-btn--pequeno">
                         <i data-lucide="key-round"></i>Alterar senha
                     </a>
                 </div>
@@ -203,7 +207,7 @@
                     </label>
 
                     <label class="cfg-tema">
-                        <input type="radio" name="tema" value="sistema" checked>
+                        <input type="radio" name="tema" value="sistema">
                         <span class="cfg-previa cfg-previa--sistema"><span></span><span></span></span>
                         <span class="cfg-tema-nome"><i data-lucide="monitor"></i>Sistema</span>
                     </label>
@@ -211,11 +215,29 @@
 
                 <div class="cfg-campo">
                     <label for="idioma">Idioma</label>
-                    <select id="idioma" name="idioma">
-                        <option value="pt-BR" selected>Português (Brasil)</option>
-                        <option value="en"   >English</option>
-                        <option value="es"   >Español</option>
-                    </select>
+
+<div class="cfg-campo">
+    <label for="idioma">Idioma</label>
+
+    <select id="idioma"
+            name="idioma"
+            form="form-idioma"
+            onchange="this.form.submit()">
+
+        <option value="pt_BR" {{ session('idioma', 'pt_BR') == 'pt_BR' ? 'selected' : '' }}>
+            Português (Brasil)
+        </option>
+
+        <option value="en" {{ session('idioma', 'pt_BR') == 'en' ? 'selected' : '' }}>
+            English
+        </option>
+
+        <option value="es" {{ session('idioma', 'pt_BR') == 'es' ? 'selected' : '' }}>
+            Español
+        </option>
+
+    </select>
+</div>
                 </div>
             </section>
 
@@ -296,6 +318,16 @@
             </section>
 
         </form>
+
+<form id="form-idioma"
+      action="{{ route('idioma.alterar') }}"
+      method="POST"
+      style="display: none;">
+
+    @csrf
+
+</form>
+
     </div>
 
     {{-- Modal de confirmação --}}
@@ -319,8 +351,28 @@
     </div>
 
 </div>
-@endsection
 
-@push('scripts')
-    <script src="{{ asset('js/configuracoes.js') }}"></script>
-@endpush
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const selectIdioma = document.getElementById('idioma');
+    const formIdioma = document.getElementById('form-idioma');
+    const inputIdioma = document.getElementById('idioma-selecionado');
+
+    if (selectIdioma && formIdioma && inputIdioma) {
+
+        selectIdioma.addEventListener('change', function () {
+
+            inputIdioma.value = this.value;
+
+            console.log('Idioma selecionado:', this.value);
+
+            formIdioma.submit();
+
+        });
+
+    }
+
+});
+</script>
+@endsection

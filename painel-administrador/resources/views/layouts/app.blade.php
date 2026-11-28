@@ -10,8 +10,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 
+    {{-- Aplica o tema salvo (claro/escuro) antes da tela aparecer, para não piscar --}}
+    <script src="{{ asset('js/tema.js') }}"></script>
+
+    {{-- Idioma escolhido em Configurações (Português, English ou Español) --}}
+    <script src="{{ asset('js/idioma.js') }}"></script>
+
     <link rel="stylesheet" href="{{ asset('css/sidebar-pesquisa.css') }}">
     @stack('css')
+    <link rel="stylesheet" href="{{ asset('css/tema-escuro.css') }}">
 </head>
 <body>
 

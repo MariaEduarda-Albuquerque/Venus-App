@@ -7,87 +7,99 @@
         <small class="lb">Painel administrativo</small>
     </div>
 
-    <button class="nav" data-grp="g1">
+    @php
+        $cadastrosPendentes = \App\Models\Profissional::pendentes()->count();
+        $denunciasPendentes = \App\Models\Denuncia::pendentes()->count();
+        $conteudosDenunciados = \App\Models\Denuncia::deConteudos()->pendentes()->count();
+        $mensagensDenunciadas = \App\Models\Denuncia::deMensagens()->pendentes()->count();
+    @endphp
+
+    {{-- Grupo "Painel": o botão abre o dashboard e o submenu tem o Relatório geral --}}
+    @php $grupoPainelAberto = request()->routeIs('painel.*'); @endphp
+
+    <a class="nav {{ request()->routeIs('painel.dashboard') ? 'on' : '' }} {{ $grupoPainelAberto ? 'open' : '' }}" href="{{ route('painel.dashboard') }}" data-grp="g-painel" title="Painel">
         <i data-lucide="layout-grid"></i>
         <span class="lb">Painel</span>
-        <span class="bd">5</span>
+        @if ($cadastrosPendentes > 0)
+            <span class="bd">{{ $cadastrosPendentes }}</span>
+        @endif
         <i data-lucide="chevron-down" class="chev"></i>
-    </button>
-    <div class="sub" id="g1">
-        <a class="nav {{ request()->is('/') ? 'on' : '' }}" href="/">Visão geral</a>
-        <a class="nav {{ request()->is('relatorio') ? 'on' : '' }}" href="/relatorio">Relatório</a>
+    </a>
+    <div class="sub {{ $grupoPainelAberto ? 'open' : '' }}" id="g-painel">
+        <a class="nav {{ request()->routeIs('painel.relatorio') ? 'on' : '' }}" href="{{ route('painel.relatorio') }}">Relatório geral</a>
     </div>
 
     <div class="nl">Gestão</div>
 
-    <button class="nav" data-grp="g2">
+    {{-- Grupo "Conta": já abre sozinho quando a página atual é uma das dele --}}
+    @php
+        $grupoContaAberto = request()->routeIs('cadastros.*', 'usuarias.*', 'profissionais.*', 'denuncias.*', 'mensagens.*');
+    @endphp
+
+    <button type="button" class="nav {{ $grupoContaAberto ? 'open' : '' }}" data-grp="g-conta">
         <i data-lucide="user-round"></i>
-        <span class="lb">Usuários</span>
+        <span class="lb">Conta</span>
         <i data-lucide="chevron-down" class="chev"></i>
     </button>
-    <div class="sub" id="g2">
-        <a class="nav {{ request()->is('usuarios') ? 'on' : '' }}" href="/usuarios">Contas de Usuarias</a>
-        <a class="nav {{ request()->is('profissionais') ? 'on' : '' }}" href="/profissionais">Contas de Profissionais</a>
-        <a class="nav {{ request()->is('aprovar-cadastros') ? 'on' : '' }}" href="/aprovar-cadastros">
-            Aprovação de cadastros<span class="bd">5</span>
+    <div class="sub {{ $grupoContaAberto ? 'open' : '' }}" id="g-conta">
+        <a class="nav {{ request()->routeIs('usuarias.*', 'profissionais.*') ? 'on' : '' }}" href="{{ route('usuarias.index') }}">Contas</a>
+        <a class="nav {{ request()->routeIs('cadastros.*') ? 'on' : '' }}" href="{{ route('cadastros.index') }}">
+            Aprovação de cadastros
+            @if ($cadastrosPendentes > 0)
+                <span class="bd">{{ $cadastrosPendentes }}</span>
+            @endif
         </a>
-        <a class="nav {{ request()->is('denuncias') ? 'on' : '' }}" href="/denuncias">
-            Denúncias<span class="bd">23</span>
+        <a class="nav {{ request()->routeIs('denuncias.*') ? 'on' : '' }}" href="{{ route('denuncias.index') }}">
+            Conteúdo denunciado
+            @if ($conteudosDenunciados > 0)
+                <span class="bd">{{ $conteudosDenunciados }}</span>
+            @endif
         </a>
-        <a class="nav {{ request()->is('denuncias-mensagens') ? 'on' : '' }}" href="/denuncias-mensagens">Mensagens denunciadas</a>
+        <a class="nav {{ request()->routeIs('mensagens.*') ? 'on' : '' }}" href="{{ route('mensagens.index') }}">
+            Mensagens denunciadas 
+            @if ($mensagensDenunciadas > 0)
+                <span class="bd">{{ $mensagensDenunciadas }}</span>
+            @endif
+        </a>
     </div>
 
-    <button class="nav" data-grp="g3">
+    {{-- Grupo "Conteúdos": abre sozinho quando a página atual é uma das dele (as outras seções ainda não existem) --}}
+    @php $grupoConteudosAberto = request()->routeIs('conteudos.*') || request()->routeIs('destaques.*'); @endphp
+
+    <button type="button" class="nav {{ $grupoConteudosAberto ? 'open' : '' }}" data-grp="g-conteudos">
         <i data-lucide="file-text"></i>
         <span class="lb">Conteúdos</span>
         <i data-lucide="chevron-down" class="chev"></i>
     </button>
-    <div class="sub" id="g3">
-        <a class="nav {{ request()->is('conteudos-aprender') ? 'on' : '' }}" href="/conteudos-aprender">Lista conteúdos aprender</a>
-        <a class="nav {{ request()->is('destaques-principais') ? 'on' : '' }}" href="/destaques-principais">Destaque sazonal</a>
+    <div class="sub {{ $grupoConteudosAberto ? 'open' : '' }}" id="g-conteudos">
+        <a class="nav {{ request()->routeIs('conteudos.index') ? 'on' : '' }}" href="{{ route('conteudos.index') }}">Todos os conteúdos</a>
+        <a class="nav {{ request()->routeIs('conteudos.criar') ? 'on' : '' }}" href="{{ route('conteudos.criar') }}">Criar conteúdo</a>
+        <a class="nav {{ request()->routeIs('conteudos.aprovacao') ? 'on' : '' }}" href="{{ route('conteudos.aprovacao') }}">Aprovação de conteúdos</a>
+        <a class="nav {{ request()->routeIs('destaques.*') ? 'on' : '' }}" href="{{ route('destaques.index') }}">Destaque sazonal</a>
     </div>
 
-    <button class="nav" data-grp="g5">
+    {{-- Grupo "Relatórios": abre sozinho quando a página atual é um dos relatórios --}}
+    @php $grupoRelatoriosAberto = request()->routeIs('relatorios.*'); @endphp
+
+    <button type="button" class="nav {{ $grupoRelatoriosAberto ? 'open' : '' }}" data-grp="g-relatorios">
         <i data-lucide="bar-chart-3"></i>
         <span class="lb">Relatórios</span>
         <i data-lucide="chevron-down" class="chev"></i>
     </button>
-    <div class="sub" id="g5">
-        <a class="nav {{ request()->is('relatorios/usuarias') ? 'on' : '' }}" href="/relatorios/usuarias">Usuárias</a>
-        <a class="nav {{ request()->is('relatorios/atendimento') ? 'on' : '' }}" href="/relatorios/atendimento">Atendimento</a>
-        <a class="nav {{ request()->is('relatorios/denuncias') ? 'on' : '' }}" href="/relatorios/denuncias">Denúncias</a>
-        <a class="nav {{ request()->is('relatorios/profissional') ? 'on' : '' }}" href="/relatorios/profissional">Profissionais</a>
-    </div>
-
-    <button class="nav" data-grp="g4">
-        <svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-            <path d="M3 3v5h5"/>
-            <path d="M12 7v5l4 2"/>
-        </svg>
-        <span class="lb">Histórico</span>
-        <i data-lucide="chevron-down" class="chev"></i>
-    </button>
-    <div class="sub" id="g4">
-        <a class="nav {{ request()->is('atividades-recentes') ? 'on' : '' }}" href="/atividades-recentes">Atividades recentes</a>
-        <a class="nav {{ request()->is('acessos') ? 'on' : '' }}" href="/acessos">Acessos</a>
-        <a class="nav {{ request()->is('meus-conteudos') ? 'on' : '' }}" href="/meus-conteudos">Meus Conteúdos</a>
+    <div class="sub {{ $grupoRelatoriosAberto ? 'open' : '' }}" id="g-relatorios">
+        <a class="nav {{ request()->routeIs('relatorios.usuarias') ? 'on' : '' }}" href="{{ route('relatorios.usuarias') }}">Usuárias</a>
+        <a class="nav {{ request()->routeIs('relatorios.profissionais') ? 'on' : '' }}" href="{{ route('relatorios.profissionais') }}">Profissionais</a>
+        <a class="nav {{ request()->routeIs('relatorios.atendimento') ? 'on' : '' }}" href="{{ route('relatorios.atendimento') }}">Atendimento</a>
+        <a class="nav {{ request()->routeIs('relatorios.denuncias') ? 'on' : '' }}" href="{{ route('relatorios.denuncias') }}">Denúncias</a>
     </div>
 
     <div class="nl">Atendimento</div>
 
-    <a class="nav {{ request()->is('conversas') ? 'on' : '' }}" href="/conversas">
-        <i data-lucide="message-circle"></i>
-        <span class="lb">Conversas</span>
-    </a>
-
-    <a class="nav {{ request()->is('feedbacks') ? 'on' : '' }}" href="/feedbacks">
+    <a class="nav {{ request()->routeIs('feedbacks.*') ? 'on' : '' }}" href="{{ route('feedbacks.index') }}" title="Feedbacks">
         <i data-lucide="message-square-text"></i>
         <span class="lb">Feedbacks</span>
-        <span class="bd">5</span>
     </a>
-
-    <a class="nav {{ request()->is('suporte') ? 'on' : '' }}" href="/suporte">
+    <a class="nav {{ request()->routeIs('suporte.*') ? 'on' : '' }}" href="{{ route('suporte.index') }}" title="Suporte">
         <i data-lucide="headset"></i>
         <span class="lb">Suporte</span>
     </a>
@@ -95,13 +107,13 @@
     <div class="spacer"></div>
 
     <div class="out">
-        <a class="nav {{ request()->is('configuracoes') ? 'on' : '' }}" href="/configuracoes">
+        <a class="nav {{ request()->routeIs('configuracoes') ? 'on' : '' }}" href="{{ route('configuracoes') }}" title="Configurações">
             <i data-lucide="settings"></i>
             <span class="lb">Configurações</span>
         </a>
 
         {{-- O formulário continua existindo: o pop-up só confirma e depois envia ele --}}
-        <form method="POST" action="/logout" id="form-logout">
+        <form method="POST" action="{{ route('auth.logout') }}" id="form-logout">
             @csrf
             <button type="button" class="nav" id="btn-logout">
                 <i data-lucide="log-out"></i>

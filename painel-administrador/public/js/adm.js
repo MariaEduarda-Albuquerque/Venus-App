@@ -101,17 +101,24 @@ function baixarPdf(toast, titulo, cabecalho, linhas, nomeArquivo) {
 
     doc.setFontSize(13);
     doc.setTextColor(43, 31, 34);
-    doc.text(titulo, 14, 27);
+    doc.text(t(titulo), 14, 27);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(126, 112, 117);
-    doc.text('Gerado em ' + new Date().toLocaleString('pt-BR'), 14, 33);
+    doc.text(t('Gerado em') + ' ' + new Date().toLocaleString(localeAtual()), 14, 33);
+
+    // Textos do PDF no idioma escolhido em Configurações
+    const linhasTraduzidas = linhas.map(function (linha) {
+        return linha.map(function (celula) {
+            return typeof celula === 'string' ? t(celula) : celula;
+        });
+    });
 
     doc.autoTable({
         startY: 38,
-        head: [cabecalho],
-        body: linhas,
+        head: [cabecalho.map(function (coluna) { return t(coluna); })],
+        body: linhasTraduzidas,
         styles: { font: 'helvetica', fontSize: 9, cellPadding: 3, textColor: [43, 31, 34] },
         headStyles: { fillColor: [155, 27, 42], textColor: 255 },
         alternateRowStyles: { fillColor: [253, 246, 247] },
@@ -124,7 +131,7 @@ function baixarPdf(toast, titulo, cabecalho, linhas, nomeArquivo) {
         doc.setPage(i);
         doc.setFontSize(8);
         doc.setTextColor(126, 112, 117);
-        doc.text('Vênus · Painel administrativo · página ' + i + ' de ' + total, 14, 290);
+        doc.text('Vênus · ' + t('Painel administrativo') + ' · ' + t('página') + ' ' + i + ' ' + t('de') + ' ' + total, 14, 290);
     }
 
     doc.save(nomeArquivo + '-' + new Date().toISOString().slice(0, 10) + '.pdf');
@@ -302,9 +309,8 @@ function paginaConfiguracoes() {
         }
 
         if (alvo.closest('[data-confirmar-sair]')) {
-            // Página estática: só simula a saída de todos os dispositivos
-            modal.classList.remove('is-open');
-            mostrarToast(toast, 'Sessões encerradas (demonstração).');
+            // Envia o formulário: o servidor encerra todas as sessões e leva para o login
+            document.getElementById('cfg-form-sair').submit();
             return;
         }
 
@@ -345,10 +351,10 @@ function paginaGrafico() {
     }
 
     const grafico = echarts.init(caixa);
-    const cinza = { fontSize: 11, color: '#777' };
+    const cinza = { fontSize: 11, color: corTema('#777') };
 
     grafico.setOption({
-        textStyle: { fontFamily: 'Arial, Helvetica, sans-serif', color: '#777' },
+        textStyle: { fontFamily: 'Arial, Helvetica, sans-serif', color: corTema('#777') },
         color: ['#EBA5B4', 'rgb(158, 24, 43)'],
         tooltip: { trigger: 'axis' },
         legend: {
@@ -367,7 +373,7 @@ function paginaGrafico() {
         yAxis: {
             type: 'value', min: 0, max: 1000, interval: 250,
             axisLabel: cinza,
-            splitLine: { lineStyle: { color: '#ececec' } }
+            splitLine: { lineStyle: { color: corTema('#ececec') } }
         },
         series: [
             {
@@ -402,42 +408,21 @@ function paginaFeedbacks() {
     const linhaVazia = document.getElementById('fb-vazio');
     const toast = document.getElementById('fb-toast');
     const modal = document.getElementById('fb-modal');
-    const campoResposta = document.getElementById('fb-campo');
-    const botaoEnviar = document.getElementById('fb-enviar');
-    const botaoAnalisar = document.getElementById('fb-analisar');
 
-    let filtro = 'todos';                          // todos | pendente | respondido
+    let filtro = 'todos';                          // todos | positivo | neutro | negativo
     let busca = '';
     let ordemChave = 'data';
     let ordemDirecao = -1;                         // -1 = mais recentes primeiro
-    let linhaAberta = null;
 
     // Texto da coluna "Assunto"
     function assuntoDa(linha) {
         return linha.cells[2].textContent.trim();
     }
 
-    // Texto do selo: Pendente, Respondido ou Analisado
-    function rotuloDa(linha) {
-        if (linha.dataset.status === 'pendente') {
-            return 'Pendente';
-        }
-        return linha.dataset.email ? 'Respondido' : 'Analisado';
-    }
-
-    // Atualiza selo e botão de uma linha
-    function atualizarLinha(linha) {
-        const pendente = linha.dataset.status === 'pendente';
-
-        const selo = linha.querySelector('.lst-status');
-        selo.textContent = rotuloDa(linha);
-        selo.classList.toggle('lst-status--pendente', pendente);
-        selo.classList.toggle('lst-status--ok', !pendente);
-
-        const botao = linha.querySelector('.lst-btn');
-        botao.textContent = pendente ? 'Responder' : 'Ver';
-        botao.classList.toggle('lst-btn--primario', pendente);
-        botao.classList.toggle('lst-btn--neutro', !pendente);
+    // Texto de estrelas da linha ("4 de 5 estrelas" ou "Sem nota")
+    function estrelasDa(linha) {
+        const nota = Number(linha.dataset.nota);
+        return nota > 0 ? nota + ' de 5' : 'Sem nota';
     }
 
     // Valor usado para ordenar uma linha
@@ -474,61 +459,47 @@ function paginaFeedbacks() {
         linhaVazia.hidden = visiveis > 0;
 
         // 3) Números dos cards
-        let pendentes = 0;
+        let positivos = 0;
         for (let i = 0; i < linhas.length; i++) {
-            if (linhas[i].dataset.status === 'pendente') {
-                pendentes++;
+            if (linhas[i].dataset.status === 'positivo') {
+                positivos++;
             }
         }
         escreverTexto('fb-total', linhas.length);
-        escreverTexto('fb-pendentes', pendentes);
-        escreverTexto('fb-respondidos', linhas.length - pendentes);
+        escreverTexto('fb-positivos', positivos);
 
         // 4) Visual dos cards, abas e setinha da ordenação
         marcarAtivos(pagina.querySelectorAll('[data-filtro]'), 'filtro', filtro, false);
         marcarOrdem(pagina, ordemChave, ordemDirecao);
     }
 
+    // Abre o feedback para leitura (o administrador só visualiza)
     function abrirModal(linha) {
-        linhaAberta = linha;
-
         const email = linha.dataset.email;
         const anonimo = !email;
-        const pendente = linha.dataset.status === 'pendente';
-        const resposta = linha.dataset.resposta;
+        const nota = Number(linha.dataset.nota);
 
         escreverTexto('fb-avatar', anonimo ? '?' : email[0].toUpperCase());
         escreverTexto('fb-nome', anonimo ? 'Anônimo' : email);
         escreverTexto('fb-meta', linha.dataset.id + ' · ' + dataBR(linha.dataset.data));
         escreverTexto('fb-assunto', assuntoDa(linha));
         escreverTexto('fb-mensagem', linha.dataset.mensagem);
-        escreverTexto('fb-resposta-texto', resposta || '');
 
-        // Mostra ou esconde cada pedaço do modal
-        document.getElementById('fb-resposta-bloco').hidden = pendente || !resposta;
-        document.getElementById('fb-aviso').hidden = !(pendente && anonimo);
-        document.getElementById('fb-responder').hidden = !(pendente && !anonimo);
-        botaoEnviar.hidden = !(pendente && !anonimo);
-        botaoAnalisar.hidden = !(pendente && anonimo);
-
-        campoResposta.value = '';
-        botaoEnviar.disabled = true;
+        const caixaEstrelas = document.getElementById('fb-estrelas');
+        if (nota > 0) {
+            caixaEstrelas.innerHTML = '<span class="lst-estrelas" role="img" aria-label="' + nota + ' de 5 estrelas">'
+                + '\u2605'.repeat(nota)
+                + '<span class="lst-estrelas-vazias">' + '\u2605'.repeat(5 - nota) + '</span></span> '
+                + '<span class="lst-mute">' + nota + ' de 5</span>';
+        } else {
+            caixaEstrelas.textContent = 'Sem nota';
+        }
 
         modal.classList.add('is-open');
     }
 
     function fecharModal() {
         modal.classList.remove('is-open');
-        linhaAberta = null;
-    }
-
-    // Marca como respondido, atualiza a tela e fecha o modal
-    function concluir(mensagem) {
-        linhaAberta.dataset.status = 'respondido';
-        atualizarLinha(linhaAberta);
-        aplicar();
-        fecharModal();
-        mostrarToast(toast, mensagem);
     }
 
     // Cliques da página
@@ -568,39 +539,10 @@ function paginaFeedbacks() {
             for (let i = 0; i < linhas.length; i++) {
                 const l = linhas[i];
                 if (!l.hidden) {
-                    dados.push([l.dataset.id, l.dataset.email || 'Anônimo', assuntoDa(l), l.dataset.mensagem, dataBR(l.dataset.data), rotuloDa(l)]);
+                    dados.push([l.dataset.id, l.dataset.email || 'Anônimo', assuntoDa(l), l.dataset.mensagem, estrelasDa(l), dataBR(l.dataset.data)]);
                 }
             }
-            baixarPdf(toast, 'Feedbacks', ['ID', 'Usuária', 'Assunto', 'Mensagem', 'Data', 'Status'], dados, 'feedbacks');
-            return;
-        }
-
-        // Respostas rápidas
-        const rapida = alvo.closest('[data-texto]');
-        if (rapida) {
-            campoResposta.value = rapida.dataset.texto;
-            botaoEnviar.disabled = false;
-            campoResposta.focus();
-            return;
-        }
-
-        // Enviar resposta
-        if (alvo.closest('#fb-enviar')) {
-            const texto = campoResposta.value.trim();
-            if (linhaAberta && texto) {
-                // TODO (back-end): enviar a resposta por e-mail e salvar no banco
-                linhaAberta.dataset.resposta = texto;
-                concluir('Resposta enviada para ' + linhaAberta.dataset.email + '.');
-            }
-            return;
-        }
-
-        // Marcar como analisado (feedback anônimo)
-        if (alvo.closest('#fb-analisar')) {
-            // TODO (back-end): salvar o status no banco
-            if (linhaAberta) {
-                concluir('Feedback marcado como analisado.');
-            }
+            baixarPdf(toast, 'Feedbacks', ['ID', 'Usuária', 'Assunto', 'Mensagem', 'Estrelas', 'Data'], dados, 'feedbacks');
             return;
         }
 
@@ -623,11 +565,6 @@ function paginaFeedbacks() {
         aplicar();
     });
 
-    // O botão "Enviar" só liga quando tem texto
-    campoResposta.addEventListener('input', function () {
-        botaoEnviar.disabled = campoResposta.value.trim() === '';
-    });
-
     // Esc fecha o modal
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
@@ -636,460 +573,6 @@ function paginaFeedbacks() {
     });
 
     // Começo
-    for (let i = 0; i < linhas.length; i++) {
-        atualizarLinha(linhas[i]);
-    }
-    aplicar();
-}
-
-
-/* =========================================================
-   Lista Conteudos Aprender
-   ========================================================= */
-function paginaConteudos() {
-    const pagina = document.querySelector('.lst-page');
-    const corpo = document.getElementById('ct-corpo');
-    if (!pagina || !corpo) {
-        return;
-    }
-
-    const linhas = Array.from(corpo.querySelectorAll('tr[data-id]'));
-    const linhaVazia = document.getElementById('ct-vazio');
-    const toast = document.getElementById('ct-toast');
-    const menu = document.getElementById('ct-menu');
-    const botaoFiltro = document.getElementById('ct-filtro-btn');
-    const modal = document.getElementById('ct-modal');
-    const modalCompleto = document.getElementById('ct-modal-completo');
-
-    const STATUS = {
-        analise:   { rotulo: 'Em análise', classe: 'lst-status--pendente' },
-        publicado: { rotulo: 'Publicado',  classe: 'lst-status--ok' },
-        recusado:  { rotulo: 'Recusado',   classe: 'lst-status--recusado' }
-    };
-
-    let filtro = 'todos';      // todos | analise | publicado | recusado
-    let busca = '';
-    let linhaAberta = null;
-
-    // Texto de uma coluna: 0 ID, 1 Profissional, 2 Título, 3 Data, 4 Status
-    function celula(linha, numero) {
-        return linha.cells[numero].textContent.trim();
-    }
-
-    function abrirOuFecharMenu(abrir) {
-        menu.classList.toggle('is-open', abrir);
-        botaoFiltro.setAttribute('aria-expanded', abrir);
-    }
-
-    // Filtra e busca
-    function aplicar() {
-        let visiveis = 0;
-        for (let i = 0; i < linhas.length; i++) {
-            const linha = linhas[i];
-            const texto = normalizar(celula(linha, 0) + ' ' + celula(linha, 1) + ' ' + celula(linha, 2));
-            const passaFiltro = filtro === 'todos' || linha.dataset.status === filtro;
-
-            linha.hidden = !(passaFiltro && texto.includes(busca));
-            if (!linha.hidden) {
-                visiveis++;
-            }
-        }
-        linhaVazia.hidden = visiveis > 0;
-
-        // Números dos cards
-        let recusados = 0;
-        let emAnalise = 0;
-        let publicados = 0;
-        for (let i = 0; i < linhas.length; i++) {
-            const status = linhas[i].dataset.status;
-            if (status === 'recusado') recusados++;
-            if (status === 'analise') emAnalise++;
-            if (status === 'publicado') publicados++;
-        }
-        escreverTexto('ct-recusados', recusados);
-        escreverTexto('ct-analise', emAnalise);
-        escreverTexto('ct-publicados', publicados);
-
-        marcarAtivos(pagina.querySelectorAll('[data-filtro]'), 'filtro', filtro, true);
-        escreverTexto('ct-filtro-rotulo', filtro === 'todos' ? 'Filtro' : STATUS[filtro].rotulo);
-    }
-
-    // Modal 1: revisão
-    function abrirRevisao(linha) {
-        linhaAberta = linha;
-        const status = linha.dataset.status;
-
-        escreverTexto('ct-avatar', linha.dataset.nome[0].toUpperCase());
-        escreverTexto('ct-nome', linha.dataset.nome);
-        escreverTexto('ct-id', linha.dataset.id);
-        escreverTexto('ct-titulo', celula(linha, 2));
-        trocarStatus(document.getElementById('ct-status'), STATUS, status);
-
-        // Não faz sentido aprovar quem já está publicado (nem recusar quem já foi recusado)
-        document.getElementById('ct-aprovar').disabled = status === 'publicado';
-        document.getElementById('ct-recusar').disabled = status === 'recusado';
-
-        modal.classList.add('is-open');
-    }
-
-    function fecharTudo() {
-        modal.classList.remove('is-open');
-        modalCompleto.classList.remove('is-open');
-        linhaAberta = null;
-    }
-
-    function decidir(novoStatus) {
-        if (!linhaAberta) {
-            return;
-        }
-        // TODO (back-end): salvar a decisão no banco e avisar o profissional
-        linhaAberta.dataset.status = novoStatus;
-        trocarStatus(linhaAberta.querySelector('.lst-status'), STATUS, novoStatus);
-
-        aplicar();
-        fecharTudo();
-        if (novoStatus === 'publicado') {
-            mostrarToast(toast, 'Conteúdo aprovado e publicado.');
-        } else {
-            mostrarToast(toast, 'Conteúdo recusado.');
-        }
-    }
-
-    // Modal 2: conteúdo completo
-    function abrirCompleto() {
-        if (!linhaAberta) {
-            return;
-        }
-        const l = linhaAberta;
-
-        escreverTexto('cc-titulo', l.dataset.tituloCompleto || celula(l, 2));
-        escreverTexto('cc-resumo', l.dataset.resumo || 'Conteúdo enviado pelo profissional para revisão. O texto completo aparece aqui na versão final.');
-        escreverTexto('cc-autor', l.dataset.nome);
-        escreverTexto('cc-cargo', l.dataset.cargo + ' · ' + celula(l, 3));
-        document.getElementById('cc-artigo').hidden = !l.dataset.completo;
-
-        modalCompleto.classList.add('is-open');
-    }
-
-    function fecharCompleto() {
-        modalCompleto.classList.remove('is-open');
-    }
-
-    // Cliques da página
-    pagina.addEventListener('click', function (e) {
-        const alvo = e.target;
-
-        // Clicou fora do filtro: fecha o menu
-        if (!alvo.closest('.lst-filtro')) {
-            abrirOuFecharMenu(false);
-        }
-
-        // Cards e opções do menu (clicar de novo num card ativo volta para "todos")
-        const itemFiltro = alvo.closest('[data-filtro]');
-        if (itemFiltro) {
-            const ehCard = itemFiltro.classList.contains('lst-kpi');
-            if (ehCard && itemFiltro.dataset.filtro === filtro) {
-                filtro = 'todos';
-            } else {
-                filtro = itemFiltro.dataset.filtro;
-            }
-            abrirOuFecharMenu(false);
-            aplicar();
-            return;
-        }
-
-        // Botão "Filtro"
-        if (alvo.closest('#ct-filtro-btn')) {
-            abrirOuFecharMenu(!menu.classList.contains('is-open'));
-            return;
-        }
-
-        // Baixar PDF
-        if (alvo.closest('[data-pdf]')) {
-            const dados = [];
-            for (let i = 0; i < linhas.length; i++) {
-                const l = linhas[i];
-                if (!l.hidden) {
-                    dados.push([celula(l, 0), celula(l, 1), celula(l, 2), celula(l, 3), STATUS[l.dataset.status].rotulo]);
-                }
-            }
-            baixarPdf(toast, 'Conteúdos Aprender', ['ID', 'Profissional', 'Título', 'Data', 'Status'], dados, 'conteudos');
-            return;
-        }
-
-        // Dentro dos modais
-        if (alvo.closest('#ct-ver')) {
-            abrirCompleto();
-            return;
-        }
-
-        const decisao = alvo.closest('[data-decisao]');
-        if (decisao) {
-            decidir(decisao.dataset.decisao);
-            return;
-        }
-
-        const fechar = alvo.closest('[data-fechar]');
-        if (fechar) {
-            if (fechar.dataset.fechar === '2') {
-                fecharCompleto();
-            } else {
-                fecharTudo();
-            }
-            return;
-        }
-
-        // Clique no fundo escuro
-        if (alvo === modalCompleto) {
-            fecharCompleto();
-            return;
-        }
-        if (alvo === modal) {
-            fecharTudo();
-            return;
-        }
-
-        // Clicar numa linha abre a revisão
-        const linha = alvo.closest('tr[data-id]');
-        if (linha) {
-            abrirRevisao(linha);
-        }
-    });
-
-    // Busca
-    document.getElementById('ct-busca').addEventListener('input', function (e) {
-        busca = normalizar(e.target.value.trim());
-        aplicar();
-    });
-
-    // Esc fecha primeiro o que está por cima
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') {
-            return;
-        }
-        if (modalCompleto.classList.contains('is-open')) {
-            fecharCompleto();
-        } else if (modal.classList.contains('is-open')) {
-            fecharTudo();
-        } else {
-            abrirOuFecharMenu(false);
-        }
-    });
-
-    aplicar();
-}
-
-
-/* =========================================================
-   Lista de denuncias
-   ========================================================= */
-function paginaDenuncias() {
-    const pagina = document.querySelector('.lst-page');
-    const corpo = document.getElementById('dn-corpo');
-    if (!pagina || !corpo) {
-        return;
-    }
-
-    const linhas = Array.from(corpo.querySelectorAll('tr[data-id]'));
-    const linhaVazia = document.getElementById('dn-vazio');
-    const toast = document.getElementById('dn-toast');
-    const painel = document.getElementById('dn-painel');
-    const botaoAlternar = document.getElementById('dn-alternar');
-
-    const STATUS = {
-        pendente:  { rotulo: 'Pendente',  classe: 'lst-status--pendente' },
-        resolvida: { rotulo: 'Resolvida', classe: 'lst-status--ok' }
-    };
-    const DESCRICAO_PADRAO = 'Descrição enviada pela solicitante. Na versão final, o texto completo da ocorrência aparece aqui.';
-
-    // Os totais vêm do HTML (são do sistema todo, não só das linhas da tabela)
-    let totalPendentes = Number(document.getElementById('dn-pendentes').dataset.valor);
-    let totalResolvidas = Number(document.getElementById('dn-resolvidas').dataset.valor);
-
-    let filtro = 'todos';       // todos | pendente | resolvida
-    let busca = '';
-    let ordemChave = 'data';
-    let ordemDirecao = -1;
-    let linhaAberta = null;
-
-    function assuntoDa(linha) {
-        return linha.cells[2].textContent.trim();
-    }
-
-    // Escreve os números dos 3 cards
-    function atualizarNumeros() {
-        escreverTexto('dn-total', (totalPendentes + totalResolvidas).toLocaleString('pt-BR'));
-        escreverTexto('dn-pendentes', totalPendentes.toLocaleString('pt-BR'));
-        escreverTexto('dn-resolvidas', totalResolvidas.toLocaleString('pt-BR'));
-    }
-
-    function valorParaOrdenar(linha) {
-        if (ordemChave === 'assunto') {
-            return assuntoDa(linha);
-        }
-        return linha.dataset[ordemChave] || '';
-    }
-
-    function aplicar() {
-        // Ordena (a linha "vazio" fica sempre no fim)
-        linhas.sort(function (a, b) {
-            const comparacao = valorParaOrdenar(a).localeCompare(valorParaOrdenar(b), 'pt-BR', { numeric: true });
-            return comparacao * ordemDirecao;
-        });
-        for (let i = 0; i < linhas.length; i++) {
-            corpo.insertBefore(linhas[i], linhaVazia);
-        }
-
-        // Filtro + busca
-        let visiveis = 0;
-        for (let i = 0; i < linhas.length; i++) {
-            const linha = linhas[i];
-            const texto = normalizar(linha.dataset.id + ' ' + linha.dataset.email + ' ' + assuntoDa(linha));
-            const passaFiltro = filtro === 'todos' || linha.dataset.status === filtro;
-
-            linha.hidden = !(passaFiltro && texto.includes(busca));
-            if (!linha.hidden) {
-                visiveis++;
-            }
-        }
-        linhaVazia.hidden = visiveis > 0;
-
-        marcarAtivos(pagina.querySelectorAll('[data-filtro]'), 'filtro', filtro, false);
-        marcarOrdem(pagina, ordemChave, ordemDirecao);
-    }
-
-    // Painel lateral
-    function abrirPainel(linha) {
-        linhaAberta = linha;
-        const status = linha.dataset.status;
-
-        escreverTexto('dn-id', linha.dataset.id);
-        trocarStatus(document.getElementById('dn-status'), STATUS, status);
-        escreverTexto('dn-assunto', assuntoDa(linha));
-        escreverTexto('dn-meta', 'Aberta em ' + dataBR(linha.dataset.data) + ' por ' + linha.dataset.email);
-        escreverTexto('dn-descricao', linha.dataset.descricao || DESCRICAO_PADRAO);
-        botaoAlternar.textContent = status === 'resolvida' ? 'Reabrir denúncia' : 'Marcar como resolvida';
-
-        painel.classList.add('is-open');
-    }
-
-    function fecharPainel() {
-        painel.classList.remove('is-open');
-        linhaAberta = null;
-    }
-
-    // Resolve a denúncia (ou reabre, se já estava resolvida)
-    function alternarStatus() {
-        if (!linhaAberta) {
-            return;
-        }
-        // TODO (back-end): salvar o novo status no banco
-        const virouResolvida = linhaAberta.dataset.status === 'pendente';
-
-        if (virouResolvida) {
-            linhaAberta.dataset.status = 'resolvida';
-            totalPendentes = totalPendentes - 1;
-            totalResolvidas = totalResolvidas + 1;
-        } else {
-            linhaAberta.dataset.status = 'pendente';
-            totalPendentes = totalPendentes + 1;
-            totalResolvidas = totalResolvidas - 1;
-        }
-        trocarStatus(linhaAberta.querySelector('.lst-status'), STATUS, linhaAberta.dataset.status);
-
-        atualizarNumeros();
-        aplicar();
-        fecharPainel();
-        mostrarToast(toast, virouResolvida ? 'Denúncia marcada como resolvida.' : 'Denúncia reaberta.');
-    }
-
-    // Cliques da página
-    pagina.addEventListener('click', function (e) {
-        const alvo = e.target;
-
-        // Cards e abas de filtro (clicar de novo num card ativo volta para "todos")
-        const botaoFiltro = alvo.closest('[data-filtro]');
-        if (botaoFiltro) {
-            const ehCard = botaoFiltro.classList.contains('lst-kpi');
-            if (ehCard && botaoFiltro.dataset.filtro === filtro) {
-                filtro = 'todos';
-            } else {
-                filtro = botaoFiltro.dataset.filtro;
-            }
-            aplicar();
-            return;
-        }
-
-        // Ordenar pelo título da coluna
-        const botaoOrdenar = alvo.closest('[data-ordenar]');
-        if (botaoOrdenar) {
-            const chave = botaoOrdenar.dataset.ordenar;
-            if (ordemChave === chave) {
-                ordemDirecao = -ordemDirecao;
-            } else {
-                ordemDirecao = 1;
-            }
-            ordemChave = chave;
-            aplicar();
-            return;
-        }
-
-        // Baixar PDF
-        if (alvo.closest('[data-pdf]')) {
-            const dados = [];
-            for (let i = 0; i < linhas.length; i++) {
-                const l = linhas[i];
-                if (!l.hidden) {
-                    dados.push([l.dataset.id, l.dataset.email, assuntoDa(l), dataBR(l.dataset.data), STATUS[l.dataset.status].rotulo]);
-                }
-            }
-            baixarPdf(toast, 'Lista de denúncias', ['ID', 'Solicitante', 'Assunto', 'Data', 'Status'], dados, 'denuncias');
-            return;
-        }
-
-        if (alvo.closest('#dn-alternar')) {
-            alternarStatus();
-            return;
-        }
-
-        if (alvo.closest('[data-fechar]')) {
-            fecharPainel();
-            return;
-        }
-
-        // Clicar numa linha abre os detalhes
-        const linha = alvo.closest('tr[data-id]');
-        if (linha) {
-            abrirPainel(linha);
-        }
-    });
-
-    // Teclado: Enter ou Espaço numa linha também abre os detalhes
-    corpo.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') {
-            return;
-        }
-        const linha = e.target.closest('tr[data-id]');
-        if (linha && e.target === linha) {
-            e.preventDefault();
-            abrirPainel(linha);
-        }
-    });
-
-    // Busca
-    document.getElementById('dn-busca').addEventListener('input', function (e) {
-        busca = normalizar(e.target.value.trim());
-        aplicar();
-    });
-
-    // Esc fecha o painel
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            fecharPainel();
-        }
-    });
-
-    atualizarNumeros();
     aplicar();
 }
 
@@ -1580,6 +1063,7 @@ function paginaAprovarCadastros() {
         // Quem já foi decidido não tem mais tempo de espera
         if (status === 'a' || status === 'x') {
             linha.querySelector('[data-espera]').textContent = '—';
+            linha.querySelector('[data-espera]').classList.remove('lst-atraso');
         }
 
         const caixa = linha.querySelector('.lst-chk');
@@ -1691,6 +1175,8 @@ function paginaAprovarCadastros() {
         document.getElementById('ap-motivo-bloco').hidden = aprovar;
         motivo.value = '';
         motivoCaixa.classList.remove('is-erro');
+        document.getElementById('ap-docs-erro').style.display = 'none';
+        document.querySelectorAll('.ap-pedir-doc').forEach(function (caixa) { caixa.checked = false; });
 
         modal.classList.add('is-open');
         criarIcones();
@@ -1714,29 +1200,102 @@ function paginaAprovarCadastros() {
             }
         }
 
-        // TODO (back-end): salvar a decisão (e o motivo) no banco e enviar o e-mail
-        const total = selecionadas.length;
-        for (let i = 0; i < linhas.length; i++) {
-            if (selecionadas.indexOf(linhas[i].dataset.id) !== -1) {
-                linhas[i].dataset.status = aprovar ? 'a' : 'r';
-                atualizarLinha(linhas[i]);
+        // No reenvio, é preciso escolher pelo menos um documento
+        const documentos = [];
+        document.querySelectorAll('.ap-pedir-doc').forEach(function (caixa) {
+            if (caixa.checked) {
+                documentos.push(caixa.value);
             }
+        });
+        if (!aprovar && documentos.length === 0) {
+            document.getElementById('ap-docs-erro').style.display = 'block';
+            return;
         }
 
-        selecionadas.length = 0;   // limpa a seleção
-        fecharModal();
-        aplicar();
+        // Salva no banco e, se deu certo, atualiza a tela
+        const total = selecionadas.length;
+        const ids = selecionadas.slice();
 
-        if (total > 1) {
-            mostrarToast(toast, total + ' cadastros atualizados.');
-        } else {
-            mostrarToast(toast, aprovar ? 'Cadastro aprovado.' : 'Reenvio solicitado.');
-        }
+        fetch(pagina.dataset.urlLote, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': pagina.dataset.token
+            },
+            body: JSON.stringify({
+                ids: ids,
+                decisao: decisao,
+                motivo: aprovar ? null : motivo.value.trim(),
+                documentos: aprovar ? [] : documentos
+            })
+        })
+            .then(function (resposta) {
+                if (!resposta.ok) {
+                    throw new Error('Erro ao salvar');
+                }
+                return resposta.json();
+            })
+            .then(function (dados) {
+                for (let i = 0; i < linhas.length; i++) {
+                    if (ids.indexOf(linhas[i].dataset.id) !== -1) {
+                        linhas[i].dataset.status = aprovar ? 'a' : 'r';
+                        atualizarLinha(linhas[i]);
+                    }
+                }
+
+                selecionadas.length = 0;   // limpa a seleção
+                fecharModal();
+                aplicar();
+
+                if (dados && dados.emailsFalharam > 0) {
+                    mostrarToast(toast, 'Salvo, mas ' + dados.emailsFalharam + ' e-mail(s) não puderam ser enviados.');
+                } else if (total > 1) {
+                    mostrarToast(toast, total + ' cadastros atualizados.');
+                } else {
+                    mostrarToast(toast, aprovar ? 'Cadastro aprovado.' : 'Reenvio solicitado.');
+                }
+            })
+            .catch(function () {
+                fecharModal();
+                mostrarToast(toast, 'Não foi possível salvar. Tente novamente.');
+            });
     }
 
     // Cliques da página
     pagina.addEventListener('click', function (e) {
         const alvo = e.target;
+
+        // Baixar PDF: só as linhas que estão aparecendo (respeita aba, conselho e busca)
+        if (alvo.closest('[data-pdf]')) {
+            const dados = [];
+
+            for (let i = 0; i < linhas.length; i++) {
+                const linha = linhas[i];
+
+                if (!linha.hidden) {
+                    dados.push([
+                        linha.querySelector('.lst-pessoa b').textContent.trim(),
+                        linha.querySelector('.lst-pessoa .lst-mute').textContent.trim(),
+                        linha.cells[2].textContent.trim(),
+                        linha.cells[3].textContent.trim(),
+                        linha.cells[4].textContent.trim(),
+                        linha.cells[5].textContent.trim(),
+                        linha.querySelector('.lst-status').textContent.trim()
+                    ]);
+                }
+            }
+
+            baixarPdf(
+                toast,
+                'Cadastros de profissionais - ' + STATUS[aba].rotulo,
+                ['Profissional', 'E-mail', 'Conselho', 'Nº fiscal', 'Cadastro', 'Espera', 'Status'],
+                dados,
+                'cadastros-profissionais'
+            );
+
+            return;
+        }
 
         // Abas e cards de status
         const botaoAba = alvo.closest('[data-aba]');
@@ -1850,259 +1409,6 @@ function paginaAprovarCadastros() {
 
     aplicar();
 }
-
-
-/* =========================================================
-   Mensagens denunciadas:
-   ========================================================= */
-
-function paginaMensagensDenunciadas() {
-    const lista = document.getElementById('m-lista');
-    if (!lista) {
-        return;
-    }
-
-    const toast = document.getElementById('toast');
-    const confirmaModal = document.getElementById('m-confirma-modal');
-    const campoJustificativa = document.getElementById('m-justificativa');
-    const caixaJustificativa = document.getElementById('m-justificativa-caixa');
-    const erroJustificativa = document.getElementById('m-justificativa-erro');
-
-    const MSG = 'Eu quero que todas vocês que usam esse site parem de usar já! É um lixo, não ouçam as postagens de nenhuma profissional daqui.';
-
-    const mensagens = [
-        {
-            nome: 'Karolyne Anjos',
-            data: '03/09/2026',
-            texto: MSG,
-            motivo: 'Calúnia e Injúria',
-            descricao: 'A mensagem não tem nenhum fundamento, nem argumentos, apenas xingamentos sem fundamento.',
-            status: 'p'
-        },
-        {
-            nome: 'Agatha Volkomenn',
-            data: '28/04/2026',
-            texto: 'Eu acho que a melhor saída pra isso é contatar aqui sroverissimo1413@hotmail.com',
-            motivo: 'Contato Vazado',
-            descricao: 'O email nessa mensagem não é o email da usuária, então considero como um email falso.',
-            status: 'p'
-        },
-        {
-            nome: 'Karolyne Anjos',
-            data: '2 dias atrás',
-            texto: MSG,
-            motivo: 'Outro',
-            descricao: 'Não gosto da usuária, e gostaria que fosse removido e ela tivesse a conta bloqueada, por favor.',
-            status: 'p'
-        }
-    ];
-
-    const AVISOS = {
-        a: 'Denúncia aceita. A mensagem será analisada para remoção.',
-        x: 'Denúncia recusada.',
-        p: 'Denúncia revertida para pendente.'
-    };
-
-    let aba = 'p';
-    let busca = '';
-    let numeroPendente = -1;
-    let acaoPendente = '';
-
-    function desenhar() {
-        let html = '';
-
-        for (let i = 0; i < mensagens.length; i++) {
-            const m = mensagens[i];
-            const texto = (
-                m.nome + ' ' + m.texto + ' ' + m.motivo
-            ).toLowerCase();
-
-            if (m.status !== aba || !texto.includes(busca)) {
-                continue;
-            }
-
-            let botoes = '';
-
-            if (m.status === 'p') {
-                botoes =
-                    '<button type="button" class="lst-btn lst-btn--neutro lst-btn--pequeno" data-acao="x" data-i="' + i + '">Recusar denúncia</button>' +
-                    '<button type="button" class="lst-btn lst-btn--primario lst-btn--pequeno" data-acao="a" data-i="' + i + '">Aceitar denúncia</button>';
-            } else {
-                botoes =
-                    '<button type="button" class="lst-btn lst-btn--neutro lst-btn--pequeno" data-acao="p" data-i="' + i + '"><i data-lucide="undo-2"></i>Reverter</button>';
-            }
-
-            html +=
-                '<article class="lst-msg">' +
-                    '<span class="lst-avatar">' + escapar(m.nome[0]) + '</span>' +
-                    '<div>' +
-                        '<div class="lst-msg-autor">' +
-                            '<b>' + escapar(m.nome) + '</b>' +
-                            '<span class="lst-mute">' + escapar(m.data) + '</span>' +
-                        '</div>' +
-                        '<blockquote class="lst-citacao">' + escapar(m.texto) + '</blockquote>' +
-                        '<span class="lst-msg-motivo">' + escapar(m.motivo) + '</span>' +
-                        '<p class="lst-msg-descricao">' + escapar(m.descricao) + '</p>' +
-                    '</div>' +
-                    '<div class="lst-msg-botoes">' + botoes + '</div>' +
-                '</article>';
-        }
-
-        if (html === '') {
-            html = '<p class="lst-vazio">Nenhuma mensagem aqui.</p>';
-        }
-
-        lista.innerHTML = html;
-
-        let pendentes = 0;
-
-        for (let i = 0; i < mensagens.length; i++) {
-            if (mensagens[i].status === 'p') {
-                pendentes++;
-            }
-        }
-
-        const selos = [
-            document.getElementById('m-badge'),
-            document.getElementById('m-pend')
-        ];
-
-        for (let i = 0; i < selos.length; i++) {
-            if (selos[i]) {
-                selos[i].textContent = pendentes;
-                selos[i].hidden = pendentes === 0;
-            }
-        }
-
-        marcarAtivos(
-            document.querySelectorAll('[data-ms]'),
-            'ms',
-            aba,
-            false
-        );
-
-        criarIcones();
-    }
-
-    function fecharConfirmacao() {
-        confirmaModal.classList.remove('is-open');
-
-        campoJustificativa.value = '';
-        caixaJustificativa.classList.remove('is-erro');
-        erroJustificativa.style.display = 'none';
-
-        numeroPendente = -1;
-        acaoPendente = '';
-    }
-
-    document.addEventListener('click', function (e) {
-        const botaoAba = e.target.closest('[data-ms]');
-
-        if (botaoAba) {
-            aba = botaoAba.dataset.ms;
-            desenhar();
-            return;
-        }
-
-        const botaoAcao = e.target.closest('[data-acao]');
-
-        if (!botaoAcao) {
-            return;
-        }
-
-        numeroPendente = Number(botaoAcao.dataset.i);
-        acaoPendente = botaoAcao.dataset.acao;
-
-        if (acaoPendente === 'a') {
-            escreverTexto('m-confirma-titulo', 'Aceitar denúncia?');
-            escreverTexto(
-                'm-confirma-texto',
-                'A mensagem será analisada para remoção.'
-            );
-            escreverTexto('m-confirma-ok', 'Aceitar denúncia');
-
-        } else if (acaoPendente === 'x') {
-            escreverTexto('m-confirma-titulo', 'Recusar denúncia?');
-            escreverTexto(
-                'm-confirma-texto',
-                'A mensagem continuará visível na plataforma.'
-            );
-            escreverTexto('m-confirma-ok', 'Recusar denúncia');
-
-        } else {
-            escreverTexto('m-confirma-titulo', 'Reverter denúncia?');
-            escreverTexto(
-                'm-confirma-texto',
-                'A denúncia voltará para a lista de pendentes.'
-            );
-            escreverTexto('m-confirma-ok', 'Reverter denúncia');
-        }
-
-        campoJustificativa.value = '';
-        caixaJustificativa.classList.remove('is-erro');
-        erroJustificativa.style.display = 'none';
-
-        confirmaModal.classList.add('is-open');
-        campoJustificativa.focus();
-
-        criarIcones();
-    });
-
-    document.getElementById('m-confirma-cancelar')
-        .addEventListener('click', fecharConfirmacao);
-
-    document.getElementById('m-confirma-ok')
-        .addEventListener('click', function () {
-            const justificativa = campoJustificativa.value.trim();
-
-            if (!justificativa) {
-                caixaJustificativa.classList.add('is-erro');
-                erroJustificativa.style.display = 'block';
-                campoJustificativa.focus();
-                return;
-            }
-
-            if (numeroPendente < 0 || !acaoPendente) {
-                return;
-            }
-
-            // Guarda a justificativa temporariamente no objeto da mensagem.
-            // Para persistir de verdade, é necessário salvar no backend.
-            mensagens[numeroPendente].justificativa = justificativa;
-            mensagens[numeroPendente].status = acaoPendente;
-
-            const acao = acaoPendente;
-
-            fecharConfirmacao();
-            desenhar();
-
-            mostrarToast(toast, AVISOS[acao]);
-        });
-
-    confirmaModal.addEventListener('click', function (e) {
-        if (e.target === confirmaModal) {
-            fecharConfirmacao();
-        }
-    });
-
-    document.addEventListener('keydown', function (e) {
-        if (
-            e.key === 'Escape' &&
-            confirmaModal.classList.contains('is-open')
-        ) {
-            fecharConfirmacao();
-        }
-    });
-
-    document.getElementById('m-busca')
-        .addEventListener('input', function (e) {
-            busca = e.target.value.toLowerCase();
-            desenhar();
-        });
-
-    desenhar();
-}
-
 
 
 /* =========================================================
@@ -2990,182 +2296,6 @@ function paginaUsuarios() {
 }
 
 /* =========================================================
-   Mensagens denunciadas:
-   ========================================================= */
-function paginaMensagensDenunciadas() {
-    const lista = document.getElementById('m-lista');
-    if (!lista) {
-        return;
-    }
-
-    const toast = document.getElementById('toast');
-    const confirmaModal = document.getElementById('m-confirma-modal');
-
-    // Dados de exemplo (sem banco). status: p = pendente, a = aceita, x = recusada
-    const MSG = 'Eu quero que todas vocês que usam esse site parem de usar já! É um lixo, não ouçam as postagens de nenhuma profissional daqui.';
-
-    const mensagens = [
-        {
-            nome: 'Karolyne Anjos', data: '03/09/2026', texto: MSG, motivo: 'Calúnia e Injúria',
-            descricao: 'A mensagem não tem nenhum fundamento, nem argumentos, apenas xingamentos sem fundamento.', status: 'p'
-        },
-        {
-            nome: 'Agatha Volkomenn', data: '28/04/2026',
-            texto: 'Eu acho que a melhor saída pra isso é contatar aqui sroverissimo1413@hotmail.com',
-            motivo: 'Contato Vazado',
-            descricao: 'O email nessa mensagem não é o email da usuária, então considero como um email falso.', status: 'p'
-        },
-        {
-            nome: 'Karolyne Anjos', data: '2 dias atrás', texto: MSG, motivo: 'Outro',
-            descricao: 'Não gosto da usuária, e gostaria que fosse removido e ela tivesse a conta bloqueada, por favor.', status: 'p'
-        }
-    ];
-
-    const AVISOS = {
-        a: 'Denúncia aceita. A mensagem será analisada para remoção.',
-        x: 'Denúncia recusada.',
-        p: 'Denúncia revertida para pendente.'
-    };
-
-    let aba = 'p';
-    let busca = '';
-    let numeroPendente = -1;   // qual mensagem está esperando confirmação
-    let acaoPendente = '';     // 'a' (aceitar) ou 'x' (recusar)
-
-    // Monta os cartões na tela
-    function desenhar() {
-        let html = '';
-
-        for (let i = 0; i < mensagens.length; i++) {
-            const m = mensagens[i];
-            const texto = (m.nome + ' ' + m.texto + ' ' + m.motivo).toLowerCase();
-
-            // Só desenha se for da aba atual e combinar com a busca
-            if (m.status !== aba || !texto.includes(busca)) {
-                continue;
-            }
-
-            let botoes = '';
-            if (m.status === 'p') {
-                botoes = '<button type="button" class="lst-btn lst-btn--neutro lst-btn--pequeno" data-acao="x" data-i="' + i + '">Recusar denúncia</button>'
-                       + '<button type="button" class="lst-btn lst-btn--primario lst-btn--pequeno" data-acao="a" data-i="' + i + '">Aceitar denúncia</button>';
-            } else {
-                botoes = '<button type="button" class="lst-btn lst-btn--neutro lst-btn--pequeno" data-acao="p" data-i="' + i + '"><i data-lucide="undo-2"></i>Reverter</button>';
-            }
-
-            html += '<article class="lst-msg">'
-                  +   '<span class="lst-avatar">' + escapar(m.nome[0]) + '</span>'
-                  +   '<div>'
-                  +     '<div class="lst-msg-autor"><b>' + escapar(m.nome) + '</b><span class="lst-mute">' + escapar(m.data) + '</span></div>'
-                  +     '<blockquote class="lst-citacao">' + escapar(m.texto) + '</blockquote>'
-                  +     '<span class="lst-msg-motivo">' + escapar(m.motivo) + '</span>'
-                  +     '<p class="lst-msg-descricao">' + escapar(m.descricao) + '</p>'
-                  +   '</div>'
-                  +   '<div class="lst-msg-botoes">' + botoes + '</div>'
-                  + '</article>';
-        }
-
-        if (html === '') {
-            html = '<p class="lst-vazio">Nenhuma mensagem aqui.</p>';
-        }
-        lista.innerHTML = html;
-
-        // Número de pendentes nos dois selos
-        let pendentes = 0;
-        for (let i = 0; i < mensagens.length; i++) {
-            if (mensagens[i].status === 'p') {
-                pendentes++;
-            }
-        }
-        const selos = [document.getElementById('m-badge'), document.getElementById('m-pend')];
-        for (let i = 0; i < selos.length; i++) {
-            selos[i].textContent = pendentes;
-            selos[i].hidden = pendentes === 0;
-        }
-
-        // Aba ativa
-        marcarAtivos(document.querySelectorAll('[data-ms]'), 'ms', aba, false);
-        criarIcones();
-    }
-
-    function fecharConfirmacao() {
-        confirmaModal.classList.remove('is-open');
-    }
-
-    // Cliques nas abas e nos botões dos cartões
-    document.addEventListener('click', function (e) {
-        const botaoAba = e.target.closest('[data-ms]');
-        if (botaoAba) {
-            aba = botaoAba.dataset.ms;
-            desenhar();
-            return;
-        }
-
-        const botaoAcao = e.target.closest('[data-acao]');
-        if (botaoAcao) {
-            const numero = Number(botaoAcao.dataset.i);
-            const acao = botaoAcao.dataset.acao;
-
-            // "Reverter" não precisa de confirmação
-            if (acao === 'p') {
-                mensagens[numero].status = 'p';
-                desenhar();
-                mostrarToast(toast, AVISOS.p);
-                return;
-            }
-
-            // Aceitar e recusar abrem o pop-up
-            numeroPendente = numero;
-            acaoPendente = acao;
-            if (acao === 'a') {
-                escreverTexto('m-confirma-titulo', 'Aceitar denúncia?');
-                escreverTexto('m-confirma-texto', 'A mensagem será analisada para remoção.');
-                escreverTexto('m-confirma-ok', 'Aceitar denúncia');
-            } else {
-                escreverTexto('m-confirma-titulo', 'Recusar denúncia?');
-                escreverTexto('m-confirma-texto', 'A mensagem continuará visível na plataforma.');
-                escreverTexto('m-confirma-ok', 'Recusar denúncia');
-            }
-            confirmaModal.classList.add('is-open');
-            criarIcones();
-        }
-    });
-
-    // Botões do pop-up
-    document.getElementById('m-confirma-cancelar').addEventListener('click', fecharConfirmacao);
-
-    document.getElementById('m-confirma-ok').addEventListener('click', function () {
-        fecharConfirmacao();
-        // TODO (back-end): salvar a decisão no banco
-        mensagens[numeroPendente].status = acaoPendente;
-        desenhar();
-        mostrarToast(toast, AVISOS[acaoPendente]);
-    });
-
-    // Clicar no fundo escuro fecha
-    confirmaModal.addEventListener('click', function (e) {
-        if (e.target === confirmaModal) {
-            fecharConfirmacao();
-        }
-    });
-
-    // Esc fecha
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            fecharConfirmacao();
-        }
-    });
-
-    // Busca
-    document.getElementById('m-busca').addEventListener('input', function (e) {
-        busca = e.target.value.toLowerCase();
-        desenhar();
-    });
-
-    desenhar();
-}
-
-/* =========================================================
    Suporte:
    ========================================================= */
 function paginaSuporte() {
@@ -3189,7 +2319,7 @@ function paginaSuporte() {
     let aba = 'o';        // o = abertos, r = resolvidos
     let busca = '';
     let atual = null;     // item da lista que está aberto
-    let anexos = [];      // nomes dos arquivos anexados e ainda não enviados
+    let anexos = [];      // arquivos (File) anexados e ainda não enviados
 
     // Itens que estão aparecendo na lista
     function itensVisiveis() {
@@ -3218,7 +2348,7 @@ function paginaSuporte() {
         for (let i = 0; i < anexos.length; i++) {
             const chip = document.createElement('span');
             chip.className = 'fc';
-            chip.textContent = anexos[i];
+            chip.textContent = anexos[i].name;
 
             const remover = document.createElement('button');
             remover.type = 'button';
@@ -3310,51 +2440,111 @@ function paginaSuporte() {
 
     // Marca como resolvido ou reabre (só roda depois da confirmação)
     function alternarResolvido() {
-        // TODO (back-end): salvar o novo status no banco
-        if (atual.dataset.status === 'o') {
-            atual.dataset.status = 'r';
-            mostrarToast(toast, 'Chamado resolvido.');
-        } else {
-            atual.dataset.status = 'o';
-            mostrarToast(toast, 'Chamado reaberto.');
-        }
-        atual = null;
-        aplicar();
+        const pagina = document.querySelector('.sup');
+        const resolvendo = atual.dataset.status === 'o';
+        const item = atual;
+
+        // Salva no banco; o profissional vê o novo status em "Meus chamados"
+        fetch(pagina.dataset.urlStatus + '/' + item.dataset.id + '/status', {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': pagina.dataset.token
+            },
+            body: JSON.stringify({ status: resolvendo ? 'Resolvido' : 'Aberto' })
+        }).then(function (resposta) {
+            if (!resposta.ok) {
+                throw new Error('status ' + resposta.status);
+            }
+            item.dataset.status = resolvendo ? 'r' : 'o';
+            mostrarToast(toast, resolvendo ? 'Chamado resolvido.' : 'Chamado reaberto.');
+            atual = null;
+            aplicar();
+        }).catch(function () {
+            mostrarToast(toast, 'Não foi possível salvar. Tente de novo.');
+        });
     }
 
     function fecharConfirmacao() {
         confirmaModal.classList.remove('is-open');
     }
 
-    // Adiciona a resposta na conversa
-    function enviar() {
-        const texto = caixa.value.trim();
-        if (!atual || texto === '') {
-            return;
-        }
-        // TODO (back-end): enviar a resposta por e-mail e salvar no banco
-        const conversa = chamadoDe(atual).querySelector('.thr');
-
+    // Monta o balão de uma resposta na conversa
+    function desenharResposta(dados) {
         const mensagem = document.createElement('div');
         mensagem.className = 'bub s';
-        mensagem.innerHTML = '<div class="mav">V</div><div><div class="nm">Suporte Vênus</div><div class="em">agora</div><div class="bd2"></div></div>';
-        mensagem.querySelector('.bd2').textContent = texto;
+        mensagem.innerHTML = '<div class="mav">V</div><div><div class="nm">Suporte Vênus</div><div class="em"></div><div class="bd2"></div></div>';
+        mensagem.querySelector('.em').textContent = 'agora · ' + dados.hora;
+        mensagem.querySelector('.bd2').textContent = dados.mensagem;
 
-        for (let i = 0; i < anexos.length; i++) {
-            const chip = document.createElement('span');
-            chip.className = 'fc';
-            chip.textContent = anexos[i];
-            mensagem.querySelector('.bd2').parentNode.appendChild(chip);
+        const coluna = mensagem.querySelector('.bd2').parentNode;
+        for (let i = 0; i < dados.anexos.length; i++) {
+            const link = document.createElement('a');
+            link.className = 'fc';
+            link.href = dados.anexos[i].url;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = dados.anexos[i].nome;
+            coluna.appendChild(link);
+        }
+        return mensagem;
+    }
+
+    // Envia a resposta: grava no banco, avisa o profissional por e-mail e mostra na conversa
+    function enviar() {
+        const texto = caixa.value.trim();
+        if (!atual || texto === '' || botaoEnviar.dataset.enviando === '1') {
+            return;
         }
 
-        conversa.appendChild(mensagem);
-        conversa.scrollTop = conversa.scrollHeight;
+        const pagina = document.querySelector('.sup');
+        const item = atual;
+        const dados = new FormData();
+        dados.append('mensagem', texto);
+        for (let i = 0; i < anexos.length; i++) {
+            dados.append('anexos[]', anexos[i]);
+        }
 
-        caixa.value = '';
+        botaoEnviar.dataset.enviando = '1';
         botaoEnviar.disabled = true;
-        anexos = [];
-        desenharAnexos();
-        mostrarToast(toast, 'Resposta enviada.');
+
+        fetch(pagina.dataset.urlBase + '/' + item.dataset.id + '/respostas', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': pagina.dataset.token
+            },
+            body: dados
+        }).then(function (resposta) {
+            return resposta.json().catch(function () { return {}; }).then(function (json) {
+                if (!resposta.ok) {
+                    let erro = 'Não foi possível enviar a resposta.';
+                    if (json.errors) {
+                        erro = Object.values(json.errors)[0][0];
+                    }
+                    throw new Error(erro);
+                }
+                return json;
+            });
+        }).then(function (json) {
+            const conversa = chamadoDe(item).querySelector('.thr');
+            conversa.appendChild(desenharResposta(json));
+            conversa.scrollTop = conversa.scrollHeight;
+
+            if (atual === item) {
+                caixa.value = '';
+                anexos = [];
+                desenharAnexos();
+            }
+            mostrarToast(toast, json.emailEnviado ? 'Resposta enviada.' : 'Resposta salva, mas o e-mail não pôde ser enviado.');
+            criarIcones();
+        }).catch(function (erro) {
+            mostrarToast(toast, erro.message);
+            botaoEnviar.disabled = caixa.value.trim() === '';
+        }).then(function () {
+            botaoEnviar.dataset.enviando = '0';
+        });
     }
 
     // Cliques da página
@@ -3427,10 +2617,18 @@ function paginaSuporte() {
         }
     });
 
-    // Arquivos escolhidos (guarda só o nome, sem banco ainda)
+    // Arquivos escolhidos (enviados junto com a resposta)
     campoArquivo.addEventListener('change', function () {
         for (let i = 0; i < campoArquivo.files.length; i++) {
-            anexos.push(campoArquivo.files[i].name);
+            if (anexos.length >= 5) {
+                mostrarToast(toast, 'Envie no máximo 5 anexos.');
+                break;
+            }
+            if (campoArquivo.files[i].size > 2 * 1024 * 1024) {
+                mostrarToast(toast, 'Cada anexo deve ter no máximo 2 MB.');
+                continue;
+            }
+            anexos.push(campoArquivo.files[i]);
         }
         campoArquivo.value = '';
         desenharAnexos();
@@ -3939,680 +3137,6 @@ function paginaCriarDestaque() {
     atualizarPrevia();
 }
 
-/* =========================================================
-   Lista Conteudos Aprender
-   ========================================================= */
-function paginaConteudos() {
-    const pagina = document.querySelector('.lst-page');
-    const corpo = document.getElementById('ct-corpo');
-    if (!pagina || !corpo) {
-        return;
-    }
-
-    const linhas = Array.from(corpo.querySelectorAll('tr[data-id]'));
-    const linhaVazia = document.getElementById('ct-vazio');
-    const toast = document.getElementById('ct-toast');
-    const menu = document.getElementById('ct-menu');
-    const botaoFiltro = document.getElementById('ct-filtro-btn');
-    const modal = document.getElementById('ct-modal');
-    const modalCompleto = document.getElementById('ct-modal-completo');
-    const modalPergunta = document.getElementById('ct-pergunta-modal');   // Sim ou Não
-
-    const STATUS = {
-        analise:   { rotulo: 'Em análise', classe: 'lst-status--pendente' },
-        publicado: { rotulo: 'Publicado',  classe: 'lst-status--ok' },
-        recusado:  { rotulo: 'Recusado',   classe: 'lst-status--recusado' }
-    };
-
-    let filtro = 'todos';      // todos | analise | publicado | recusado
-    let busca = '';
-    let linhaAberta = null;
-    let acaoSePedirSim = null; // o que fazer se clicar em "Sim"
-
-    // Texto de uma coluna: 0 ID, 1 Profissional, 2 Título, 3 Data, 4 Status
-    function celula(linha, numero) {
-        return linha.cells[numero].textContent.trim();
-    }
-
-    function abrirOuFecharMenu(abrir) {
-        menu.classList.toggle('is-open', abrir);
-        botaoFiltro.setAttribute('aria-expanded', abrir);
-    }
-
-    // Modal Sim ou Não: "acao" roda só se clicar em Sim
-    function perguntar(pergunta, acao) {
-        escreverTexto('ct-pergunta-texto', pergunta);
-        acaoSePedirSim = acao;
-        modalPergunta.classList.add('is-open');
-    }
-
-    function fecharPergunta() {
-        modalPergunta.classList.remove('is-open');
-        acaoSePedirSim = null;
-    }
-
-    // Filtra e busca
-    function aplicar() {
-        let visiveis = 0;
-        for (let i = 0; i < linhas.length; i++) {
-            const linha = linhas[i];
-            const texto = normalizar(celula(linha, 0) + ' ' + celula(linha, 1) + ' ' + celula(linha, 2));
-            const passaFiltro = filtro === 'todos' || linha.dataset.status === filtro;
-
-            linha.hidden = !(passaFiltro && texto.includes(busca));
-            if (!linha.hidden) {
-                visiveis++;
-            }
-        }
-        linhaVazia.hidden = visiveis > 0;
-
-        // Números dos cards
-        let recusados = 0;
-        let emAnalise = 0;
-        let publicados = 0;
-        for (let i = 0; i < linhas.length; i++) {
-            const status = linhas[i].dataset.status;
-            if (status === 'recusado') recusados++;
-            if (status === 'analise') emAnalise++;
-            if (status === 'publicado') publicados++;
-        }
-        escreverTexto('ct-recusados', recusados);
-        escreverTexto('ct-analise', emAnalise);
-        escreverTexto('ct-publicados', publicados);
-
-        marcarAtivos(pagina.querySelectorAll('[data-filtro]'), 'filtro', filtro, true);
-        escreverTexto('ct-filtro-rotulo', filtro === 'todos' ? 'Filtro' : STATUS[filtro].rotulo);
-    }
-
-    // Modal 1: revisão
-    function abrirRevisao(linha) {
-        linhaAberta = linha;
-        const status = linha.dataset.status;
-
-        escreverTexto('ct-avatar', linha.dataset.nome[0].toUpperCase());
-        escreverTexto('ct-nome', linha.dataset.nome);
-        escreverTexto('ct-id', linha.dataset.id);
-        escreverTexto('ct-titulo', celula(linha, 2));
-        trocarStatus(document.getElementById('ct-status'), STATUS, status);
-
-        // Não faz sentido aprovar quem já está publicado (nem recusar quem já foi recusado)
-        document.getElementById('ct-aprovar').disabled = status === 'publicado';
-        document.getElementById('ct-recusar').disabled = status === 'recusado';
-
-        modal.classList.add('is-open');
-    }
-
-    function fecharTudo() {
-        modal.classList.remove('is-open');
-        modalCompleto.classList.remove('is-open');
-        linhaAberta = null;
-    }
-
-    // Aplica a decisão (só roda depois de clicar em Sim)
-    function decidir(novoStatus) {
-        if (!linhaAberta) {
-            return;
-        }
-        // TODO (back-end): salvar a decisão no banco e avisar o profissional
-        linhaAberta.dataset.status = novoStatus;
-        trocarStatus(linhaAberta.querySelector('.lst-status'), STATUS, novoStatus);
-
-        aplicar();
-        fecharTudo();
-        if (novoStatus === 'publicado') {
-            mostrarToast(toast, 'Conteúdo aprovado e publicado.');
-        } else {
-            mostrarToast(toast, 'Conteúdo recusado.');
-        }
-    }
-
-    // Modal 2: conteúdo completo
-    function abrirCompleto() {
-        if (!linhaAberta) {
-            return;
-        }
-        const l = linhaAberta;
-
-        escreverTexto('cc-titulo', l.dataset.tituloCompleto || celula(l, 2));
-        escreverTexto('cc-resumo', l.dataset.resumo || 'Conteúdo enviado pelo profissional para revisão. O texto completo aparece aqui na versão final.');
-        escreverTexto('cc-autor', l.dataset.nome);
-        escreverTexto('cc-cargo', l.dataset.cargo + ' · ' + celula(l, 3));
-        document.getElementById('cc-artigo').hidden = !l.dataset.completo;
-
-        modalCompleto.classList.add('is-open');
-    }
-
-    function fecharCompleto() {
-        modalCompleto.classList.remove('is-open');
-    }
-
-    // Cliques da página
-    pagina.addEventListener('click', function (e) {
-        const alvo = e.target;
-
-        // Clicou fora do filtro: fecha o menu
-        if (!alvo.closest('.lst-filtro')) {
-            abrirOuFecharMenu(false);
-        }
-
-        // Cards e opções do menu (clicar de novo num card ativo volta para "todos")
-        const itemFiltro = alvo.closest('[data-filtro]');
-        if (itemFiltro) {
-            const ehCard = itemFiltro.classList.contains('lst-kpi');
-            if (ehCard && itemFiltro.dataset.filtro === filtro) {
-                filtro = 'todos';
-            } else {
-                filtro = itemFiltro.dataset.filtro;
-            }
-            abrirOuFecharMenu(false);
-            aplicar();
-            return;
-        }
-
-        // Botão "Filtro"
-        if (alvo.closest('#ct-filtro-btn')) {
-            abrirOuFecharMenu(!menu.classList.contains('is-open'));
-            return;
-        }
-
-        // Baixar PDF
-        if (alvo.closest('[data-pdf]')) {
-            const dados = [];
-            for (let i = 0; i < linhas.length; i++) {
-                const l = linhas[i];
-                if (!l.hidden) {
-                    dados.push([celula(l, 0), celula(l, 1), celula(l, 2), celula(l, 3), STATUS[l.dataset.status].rotulo]);
-                }
-            }
-            baixarPdf(toast, 'Conteúdos Aprender', ['ID', 'Profissional', 'Título', 'Data', 'Status'], dados, 'conteudos');
-            return;
-        }
-
-        // Modal Sim ou Não (fica por cima dos outros, então vem primeiro)
-        if (alvo.closest('#ct-pergunta-nao') || alvo === modalPergunta) {
-            fecharPergunta();
-            return;
-        }
-        if (alvo.closest('#ct-pergunta-sim')) {
-            const acao = acaoSePedirSim;
-            fecharPergunta();
-            if (acao) {
-                acao();
-            }
-            return;
-        }
-
-        // Dentro dos modais
-        if (alvo.closest('#ct-ver')) {
-            abrirCompleto();
-            return;
-        }
-
-        // Aprovar / Recusar: pergunta antes
-        const decisao = alvo.closest('[data-decisao]');
-        if (decisao) {
-            const novoStatus = decisao.dataset.decisao;
-            const titulo = celula(linhaAberta, 2);
-
-            if (novoStatus === 'publicado') {
-                perguntar('Deseja aprovar e publicar "' + titulo + '"?', function () {
-                    decidir('publicado');
-                });
-            } else {
-                perguntar('Deseja recusar "' + titulo + '"?', function () {
-                    decidir('recusado');
-                });
-            }
-            return;
-        }
-
-        const fechar = alvo.closest('[data-fechar]');
-        if (fechar) {
-            if (fechar.dataset.fechar === '2') {
-                fecharCompleto();
-            } else {
-                fecharTudo();
-            }
-            return;
-        }
-
-        // Clique no fundo escuro
-        if (alvo === modalCompleto) {
-            fecharCompleto();
-            return;
-        }
-        if (alvo === modal) {
-            fecharTudo();
-            return;
-        }
-
-        // Clicar numa linha abre a revisão
-        const linha = alvo.closest('tr[data-id]');
-        if (linha) {
-            abrirRevisao(linha);
-        }
-    });
-
-    // Busca
-    document.getElementById('ct-busca').addEventListener('input', function (e) {
-        busca = normalizar(e.target.value.trim());
-        aplicar();
-    });
-
-    // Esc fecha primeiro o que está por cima
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') {
-            return;
-        }
-        if (modalPergunta.classList.contains('is-open')) {
-            fecharPergunta();
-        } else if (modalCompleto.classList.contains('is-open')) {
-            fecharCompleto();
-        } else if (modal.classList.contains('is-open')) {
-            fecharTudo();
-        } else {
-            abrirOuFecharMenu(false);
-        }
-    });
-
-    aplicar();
-}
-
-/* =========================================================
-   Lista de denuncias
-   ========================================================= */
-
-function paginaDenuncias() {
-    const pagina = document.querySelector('.lst-page');
-    const corpo = document.getElementById('dn-corpo');
-
-    if (!pagina || !corpo) {
-        return;
-    }
-
-    const linhas = Array.from(corpo.querySelectorAll('tr[data-id]'));
-    const linhaVazia = document.getElementById('dn-vazio');
-    const toast = document.getElementById('dn-toast');
-    const painel = document.getElementById('dn-painel');
-    const botaoAlternar = document.getElementById('dn-alternar');
-    const modalPergunta = document.getElementById('dn-pergunta-modal');
-
-    const campoJustificativa = document.getElementById('dn-justificativa');
-    const caixaJustificativa = document.getElementById('dn-justificativa-caixa');
-    const erroJustificativa = document.getElementById('dn-justificativa-erro');
-
-    const STATUS = {
-        pendente: {
-            rotulo: 'Pendente',
-            classe: 'lst-status--pendente'
-        },
-        resolvida: {
-            rotulo: 'Resolvida',
-            classe: 'lst-status--ok'
-        }
-    };
-
-    const DESCRICAO_PADRAO =
-        'Descrição enviada pela solicitante. Na versão final, o texto completo da ocorrência aparece aqui.';
-
-    let totalPendentes = Number(
-        document.getElementById('dn-pendentes').dataset.valor
-    );
-
-    let totalResolvidas = Number(
-        document.getElementById('dn-resolvidas').dataset.valor
-    );
-
-    let filtro = 'todos';
-    let busca = '';
-    let ordemChave = 'data';
-    let ordemDirecao = -1;
-    let linhaAberta = null;
-    let acaoSePedirSim = null;
-
-    function assuntoDa(linha) {
-        return linha.cells[2].textContent.trim();
-    }
-
-    function perguntar(pergunta, acao) {
-        escreverTexto('dn-pergunta-texto', pergunta);
-
-        campoJustificativa.value = '';
-        caixaJustificativa.classList.remove('is-erro');
-        erroJustificativa.style.display = 'none';
-
-        acaoSePedirSim = acao;
-
-        modalPergunta.classList.add('is-open');
-        campoJustificativa.focus();
-    }
-
-    function fecharPergunta() {
-        modalPergunta.classList.remove('is-open');
-
-        campoJustificativa.value = '';
-        caixaJustificativa.classList.remove('is-erro');
-        erroJustificativa.style.display = 'none';
-
-        acaoSePedirSim = null;
-    }
-
-    function atualizarNumeros() {
-        escreverTexto(
-            'dn-total',
-            (totalPendentes + totalResolvidas).toLocaleString('pt-BR')
-        );
-
-        escreverTexto(
-            'dn-pendentes',
-            totalPendentes.toLocaleString('pt-BR')
-        );
-
-        escreverTexto(
-            'dn-resolvidas',
-            totalResolvidas.toLocaleString('pt-BR')
-        );
-    }
-
-    function valorParaOrdenar(linha) {
-        if (ordemChave === 'assunto') {
-            return assuntoDa(linha);
-        }
-
-        return linha.dataset[ordemChave] || '';
-    }
-
-    function aplicar() {
-        linhas.sort(function (a, b) {
-            const comparacao = valorParaOrdenar(a).localeCompare(
-                valorParaOrdenar(b),
-                'pt-BR',
-                { numeric: true }
-            );
-
-            return comparacao * ordemDirecao;
-        });
-
-        for (let i = 0; i < linhas.length; i++) {
-            corpo.insertBefore(linhas[i], linhaVazia);
-        }
-
-        let visiveis = 0;
-
-        for (let i = 0; i < linhas.length; i++) {
-            const linha = linhas[i];
-
-            const texto = normalizar(
-                linha.dataset.id + ' ' +
-                linha.dataset.email + ' ' +
-                assuntoDa(linha)
-            );
-
-            const passaFiltro =
-                filtro === 'todos' ||
-                linha.dataset.status === filtro;
-
-            linha.hidden = !(passaFiltro && texto.includes(busca));
-
-            if (!linha.hidden) {
-                visiveis++;
-            }
-        }
-
-        linhaVazia.hidden = visiveis > 0;
-
-        marcarAtivos(
-            pagina.querySelectorAll('[data-filtro]'),
-            'filtro',
-            filtro,
-            false
-        );
-
-        marcarOrdem(pagina, ordemChave, ordemDirecao);
-    }
-
-    function abrirPainel(linha) {
-        linhaAberta = linha;
-
-        const status = linha.dataset.status;
-
-        escreverTexto('dn-id', linha.dataset.id);
-        trocarStatus(
-            document.getElementById('dn-status'),
-            STATUS,
-            status
-        );
-
-        escreverTexto('dn-assunto', assuntoDa(linha));
-
-        escreverTexto(
-            'dn-meta',
-            'Aberta em ' + dataBR(linha.dataset.data) +
-            ' por ' + linha.dataset.email
-        );
-
-        escreverTexto(
-            'dn-descricao',
-            linha.dataset.descricao || DESCRICAO_PADRAO
-        );
-
-        botaoAlternar.textContent =
-            status === 'resolvida'
-                ? 'Reabrir denúncia'
-                : 'Marcar como resolvida';
-
-        painel.classList.add('is-open');
-    }
-
-    function fecharPainel() {
-        painel.classList.remove('is-open');
-        linhaAberta = null;
-    }
-
-    function alternarStatus(justificativa) {
-        if (!linhaAberta) {
-            return;
-        }
-
-        // Guarda a justificativa temporariamente na linha.
-        // Para persistir de verdade, é necessário salvar no backend.
-        linhaAberta.dataset.justificativa = justificativa;
-
-        const virouResolvida =
-            linhaAberta.dataset.status === 'pendente';
-
-        if (virouResolvida) {
-            linhaAberta.dataset.status = 'resolvida';
-            totalPendentes--;
-            totalResolvidas++;
-        } else {
-            linhaAberta.dataset.status = 'pendente';
-            totalPendentes++;
-            totalResolvidas--;
-        }
-
-        trocarStatus(
-            linhaAberta.querySelector('.lst-status'),
-            STATUS,
-            linhaAberta.dataset.status
-        );
-
-        atualizarNumeros();
-        aplicar();
-        fecharPainel();
-
-        mostrarToast(
-            toast,
-            virouResolvida
-                ? 'Denúncia marcada como resolvida.'
-                : 'Denúncia reaberta.'
-        );
-    }
-
-    pagina.addEventListener('click', function (e) {
-        const alvo = e.target;
-
-        if (
-            alvo.closest('#dn-pergunta-nao') ||
-            alvo === modalPergunta
-        ) {
-            fecharPergunta();
-            return;
-        }
-
-        if (alvo.closest('#dn-pergunta-sim')) {
-            const justificativa = campoJustificativa.value.trim();
-
-            if (!justificativa) {
-                caixaJustificativa.classList.add('is-erro');
-                erroJustificativa.style.display = 'block';
-                campoJustificativa.focus();
-                return;
-            }
-
-            const acao = acaoSePedirSim;
-
-            fecharPergunta();
-
-            if (acao) {
-                acao(justificativa);
-            }
-
-            return;
-        }
-
-        const botaoFiltro = alvo.closest('[data-filtro]');
-
-        if (botaoFiltro) {
-            const ehCard = botaoFiltro.classList.contains('lst-kpi');
-
-            if (ehCard && botaoFiltro.dataset.filtro === filtro) {
-                filtro = 'todos';
-            } else {
-                filtro = botaoFiltro.dataset.filtro;
-            }
-
-            aplicar();
-            return;
-        }
-
-        const botaoOrdenar = alvo.closest('[data-ordenar]');
-
-        if (botaoOrdenar) {
-            const chave = botaoOrdenar.dataset.ordenar;
-
-            if (ordemChave === chave) {
-                ordemDirecao = -ordemDirecao;
-            } else {
-                ordemDirecao = 1;
-            }
-
-            ordemChave = chave;
-            aplicar();
-            return;
-        }
-
-        if (alvo.closest('[data-pdf]')) {
-            const dados = [];
-
-            for (let i = 0; i < linhas.length; i++) {
-                const linha = linhas[i];
-
-                if (!linha.hidden) {
-                    dados.push([
-                        linha.dataset.id,
-                        linha.dataset.email,
-                        assuntoDa(linha),
-                        dataBR(linha.dataset.data),
-                        STATUS[linha.dataset.status].rotulo
-                    ]);
-                }
-            }
-
-            baixarPdf(
-                toast,
-                'Lista de denúncias',
-                ['ID', 'Solicitante', 'Assunto', 'Data', 'Status'],
-                dados,
-                'denuncias'
-            );
-
-            return;
-        }
-
-        if (alvo.closest('#dn-alternar')) {
-            if (!linhaAberta) {
-                return;
-            }
-
-            const resolvida =
-                linhaAberta.dataset.status === 'resolvida';
-
-            const id = linhaAberta.dataset.id;
-
-            if (resolvida) {
-                perguntar(
-                    'Deseja reabrir a denúncia ' + id + '?',
-                    alternarStatus
-                );
-            } else {
-                perguntar(
-                    'Deseja marcar a denúncia ' + id + ' como resolvida?',
-                    alternarStatus
-                );
-            }
-
-            return;
-        }
-
-        if (alvo.closest('[data-fechar]')) {
-            fecharPainel();
-            return;
-        }
-
-        const linha = alvo.closest('tr[data-id]');
-
-        if (linha) {
-            abrirPainel(linha);
-        }
-    });
-
-    corpo.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') {
-            return;
-        }
-
-        const linha = e.target.closest('tr[data-id]');
-
-        if (linha && e.target === linha) {
-            e.preventDefault();
-            abrirPainel(linha);
-        }
-    });
-
-    document.getElementById('dn-busca')
-        .addEventListener('input', function (e) {
-            busca = normalizar(e.target.value.trim());
-            aplicar();
-        });
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') {
-            return;
-        }
-
-        if (modalPergunta.classList.contains('is-open')) {
-            fecharPergunta();
-        } else {
-            fecharPainel();
-        }
-    });
-
-    atualizarNumeros();
-    aplicar();
-}
-
-
 function iniciarChecklistEditorial() {
     const checklist = document.getElementById('ct-checklist');
 
@@ -4667,7 +3191,6 @@ function iniciarChecklistEditorial() {
 
 document.addEventListener('DOMContentLoaded', iniciarChecklistEditorial);
 
-
 /* =========================================================
    LIGAR TUDO (roda quando a página termina de carregar)
    Cada página roda dentro de um "try/catch": se uma der erro,
@@ -4686,15 +3209,11 @@ document.addEventListener('DOMContentLoaded', function () {
     rodar('Configurações', paginaConfiguracoes);
     rodar('Gráfico', paginaGrafico);
     rodar('Feedbacks', paginaFeedbacks);
-    rodar('Conteúdos Aprender', paginaConteudos);
-    rodar('Lista de denúncias', paginaDenuncias);
     rodar('Criar destaque', paginaCriarDestaque);
     rodar('Aprovar cadastros', paginaAprovarCadastros);
-    rodar('Mensagens denunciadas', paginaMensagensDenunciadas);
     rodar('Lista de usuários', paginaUsuarios);
     rodar('Logout', logout);
     rodar('Suporte', paginaSuporte);
 });
 
 //para salvar no git
-
